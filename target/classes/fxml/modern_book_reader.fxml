@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="et.edu.dilla.dulib.ui.controller.ModernBookReaderController">
+    <top>
+        <VBox spacing="10" style="-fx-background-color: #f8f9fa; -fx-padding: 15;">
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <Button text="← Back" fx:id="backButton" style="-fx-font-size: 14px; -fx-background-color: #6c757d; -fx-text-fill: white; -fx-background-radius: 5;"/>
+                <Label text="Book Reader" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Reload" fx:id="reloadButton" style="-fx-font-size: 12px; -fx-background-color: #17a2b8; -fx-text-fill: white; -fx-background-radius: 5;"/>
+                <Button text="Open in System Viewer" fx:id="openInSystemButton" style="-fx-font-size: 12px; -fx-background-color: #28a745; -fx-text-fill: white; -fx-background-radius: 5;" visible="false"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label fx:id="titleLabel" text="Loading..." style="-fx-font-size: 16px; -fx-font-weight: 600; -fx-text-fill: #495057;"/>
+                <ProgressBar fx:id="progressBar" prefWidth="200" visible="false"/>
+                <Label fx:id="statusLabel" text="Ready" style="-fx-font-size: 12px; -fx-text-fill: #6c757d;"/>
+            </HBox>
+        </VBox>
+    </top>
+    
+    <center>
+        <VBox fx:id="contentArea" style="-fx-background-color: white;">
+            <WebView fx:id="webView" prefHeight="600" style="-fx-border-color: #dee2e6; -fx-border-width: 1;"/>
+            <TextArea fx:id="textArea" prefHeight="600" wrapText="true" style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 14px; -fx-border-color: #dee2e6; -fx-border-width: 1; -fx-padding: 20;" visible="false"/>
+        </VBox>
+    </center>
+    
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-background-color: #f8f9fa; -fx-padding: 10;">
+            <Label text="Dilla University Library - Modern Document Reader" style="-fx-font-size: 11px; -fx-text-fill: #6c757d;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Supported formats: PDF, TXT, HTML" style="-fx-font-size: 11px; -fx-text-fill: #6c757d;"/>
+        </HBox>
+    </bottom>
+</BorderPane>

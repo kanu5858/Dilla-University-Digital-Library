@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.web.WebView?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="et.edu.dilla.dulib.ui.controller.BookReaderController">
+    <top>
+        <HBox spacing="10" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets topRightBottomLeft="14" />
+            </padding>
+            <Button fx:id="backButton" styleClass="du-secondary">
+                <graphic>
+                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                        <Image url="@../images/left-arrow.png"/>
+                    </ImageView>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Go back to previous page"/>
+                </tooltip>
+            </Button>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
+                    <Image url="@../images/du-logo.png"/>
+                </ImageView>
+                <Label fx:id="titleLabel" text="Loading..." style="-fx-font-size: 18px; -fx-font-weight: 900;"/>
+            </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <ProgressBar fx:id="progressBar" prefWidth="200" visible="false"/>
+            <Label fx:id="statusLabel" style="-fx-text-fill: #6B7280;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <WebView fx:id="webView" VBox.vgrow="ALWAYS"/>
+    </center>
+
+    <padding>
+        <Insets top="0" right="0" bottom="0" left="0"/>
+    </padding>
+</BorderPane>

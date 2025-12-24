@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dilla University PDF Reader</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .toolbar {
+            background: #fff;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toolbar button {
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .toolbar button:hover {
+            background: #0056b3;
+        }
+        .toolbar button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .page-info {
+            margin: 0 20px;
+            font-weight: bold;
+        }
+        #canvas-container {
+            background: white;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin: 0 auto;
+            text-align: center;
+            overflow: auto;
+            max-height: 80vh;
+        }
+        #pdf-canvas {
+            display: block;
+            margin: 0 auto;
+        }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: #666;
+        }
+        .error {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            margin: 20px;
+        }
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .zoom-controls select {
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-width: 100px;
+        }
+        .zoom-controls button {
+            padding: 5px 10px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            min-width: 35px;
+        }
+        .zoom-controls button:hover {
+            background: #5a6268;
+        }
+        .zoom-controls button:active {
+            background: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button id="prev-page" onclick="previousPage()">Previous</button>
+        <button id="next-page" onclick="nextPage()">Next</button>
+        <div class="page-info">
+            Page: <span id="page-num">0</span> / <span id="page-count">0</span>
+        </div>
+        <div class="zoom-controls">
+            <button onclick="zoomOut()" title="Zoom Out">−</button>
+            <select id="zoom-select" onchange="changeZoom()">
+                <option value="0.25">25%</option>
+                <option value="0.33">33%</option>
+                <option value="0.5">50%</option>
+                <option value="0.67">67%</option>
+                <option value="0.75">75%</option>
+                <option value="0.8">80%</option>
+                <option value="0.9">90%</option>
+                <option value="1" selected>100%</option>
+                <option value="1.1">110%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+                <option value="1.75">175%</option>
+                <option value="2">200%</option>
+                <option value="2.5">250%</option>
+                <option value="3">300%</option>
+                <option value="4">400%</option>
+                <option value="5">500%</option>
+                <option value="auto">Auto</option>
+                <option value="page-fit">Page Fit</option>
+                <option value="page-width">Page Width</option>
+            </select>
+            <button onclick="zoomIn()" title="Zoom In">+</button>
+            <button onclick="fitToWidth()" title="Fit to Width">W</button>
+            <button onclick="fitToHeight()" title="Fit to Height">H</button>
+        </div>
+        <button onclick="downloadPDF()">Download</button>
+        <button onclick="printPDF()">Print</button>
+    </div>
+
+    <div id="canvas-container">
+        <div id="loading" class="loading">Loading PDF...</div>
+        <canvas id="pdf-canvas" style="display: none;"></canvas>
+    </div>
+
+    <script>
+        // Set the worker source for PDF.js
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let pdfDoc = null;
+        let pageNum = 1;
+        let pageRendering = false;
+        let pageNumPending = null;
+        let scale = 1.0;
+        let canvas = document.getElementById('pdf-canvas');
+        let ctx = canvas.getContext('2d');
+
+        // Get PDF URL from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const pdfUrl = urlParams.get('url');
+
+        /**
+         * Get page info from document, and render the page
+         * @param num Page number.
+         */
+        function renderPage(num) {
+            pageRendering = true;
+            // Using promise to fetch the page
+            pdfDoc.getPage(num).then(function(page) {
+                const viewport = page.getViewport({scale: scale});
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+
+                // Render PDF page into canvas context
+                const renderContext = {
+                    canvasContext: ctx,
+                    viewport: viewport
+                };
+                const renderTask = page.render(renderContext);
+
+                // Wait for rendering to finish
+                renderTask.promise.then(function() {
+                    pageRendering = false;
+                    if (pageNumPending !== null) {
+                        // New page rendering is pending
+                        renderPage(pageNumPending);
+                        pageNumPending = null;
+                    }
+                });
+            });
+
+            // Update page counters
+            document.getElementById('page-num').textContent = num;
+        }
+
+        /**
+         * If another page rendering in progress, waits until the rendering is
+         * finshed. Otherwise, executes rendering immediately.
+         */
+        function queueRenderPage(num) {
+            if (pageRendering) {
+                pageNumPending = num;
+            } else {
+                renderPage(num);
+            }
+        }
+
+        /**
+         * Displays previous page.
+         */
+        function previousPage() {
+            if (pageNum <= 1) {
+                return;
+            }
+            pageNum--;
+            queueRenderPage(pageNum);
+        }
+
+        /**
+         * Displays next page.
+         */
+        function nextPage() {
+            if (pageNum >= pdfDoc.numPages) {
+                return;
+            }
+            pageNum++;
+            queueRenderPage(pageNum);
+        }
+
+        /**
+         * Change zoom level
+         */
+        function changeZoom() {
+            const zoomSelect = document.getElementById('zoom-select');
+            const zoomValue = zoomSelect.value;
+            
+            if (zoomValue === 'auto') {
+                scale = 1.5; // Default auto zoom
+            } else if (zoomValue === 'page-fit') {
+                fitToPage();
+                return;
+            } else if (zoomValue === 'page-width') {
+                fitToWidth();
+                return;
+            } else {
+                scale = parseFloat(zoomValue);
+            }
+            
+            queueRenderPage(pageNum);
+        }
+
+        /**
+         * Zoom in
+         */
+        function zoomIn() {
+            const zoomLevels = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
+            let currentIndex = zoomLevels.findIndex(level => Math.abs(level - scale) < 0.01);
+            
+            if (currentIndex < zoomLevels.length - 1) {
+                scale = zoomLevels[currentIndex + 1];
+                document.getElementById('zoom-select').value = scale;
+                queueRenderPage(pageNum);
+            }
+        }
+
+        /**
+         * Zoom out
+         */
+        function zoomOut() {
+            const zoomLevels = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
+            let currentIndex = zoomLevels.findIndex(level => Math.abs(level - scale) < 0.01);
+            
+            if (currentIndex > 0) {
+                scale = zoomLevels[currentIndex - 1];
+                document.getElementById('zoom-select').value = scale;
+                queueRenderPage(pageNum);
+            }
+        }
+
+        /**
+         * Fit to page
+         */
+        function fitToPage() {
+            if (!pdfDoc) return;
+            
+            pdfDoc.getPage(pageNum).then(function(page) {
+                const container = document.getElementById('canvas-container');
+                const containerWidth = container.clientWidth - 40; // Account for padding
+                const containerHeight = window.innerHeight - 200; // Account for toolbar and margins
+                
+                const viewport = page.getViewport({scale: 1});
+                const scaleX = containerWidth / viewport.width;
+                const scaleY = containerHeight / viewport.height;
+                
+                scale = Math.min(scaleX, scaleY);
+                document.getElementById('zoom-select').value = scale;
+                queueRenderPage(pageNum);
+            });
+        }
+
+        /**
+         * Fit to width
+         */
+        function fitToWidth() {
+            if (!pdfDoc) return;
+            
+            pdfDoc.getPage(pageNum).then(function(page) {
+                const container = document.getElementById('canvas-container');
+                const containerWidth = container.clientWidth - 40; // Account for padding
+                
+                const viewport = page.getViewport({scale: 1});
+                scale = containerWidth / viewport.width;
+                
+                document.getElementById('zoom-select').value = scale;
+                queueRenderPage(pageNum);
+            });
+        }
+
+        /**
+         * Fit to height
+         */
+        function fitToHeight() {
+            if (!pdfDoc) return;
+            
+            pdfDoc.getPage(pageNum).then(function(page) {
+                const containerHeight = window.innerHeight - 200; // Account for toolbar and margins
+                
+                const viewport = page.getViewport({scale: 1});
+                scale = containerHeight / viewport.height;
+                
+                document.getElementById('zoom-select').value = scale;
+                queueRenderPage(pageNum);
+            });
+        }
+
+        /**
+         * Download PDF
+         */
+        function downloadPDF() {
+            if (pdfUrl) {
+                const link = document.createElement('a');
+                link.href = pdfUrl;
+                link.download = 'dilla-university-book.pdf';
+                link.click();
+            }
+        }
+
+        /**
+         * Print PDF
+         */
+        function printPDF() {
+            if (pdfUrl) {
+                window.open(pdfUrl, '_blank');
+            }
+        }
+
+        /**
+         * Load PDF document
+         */
+        function loadPDF(url) {
+            const loading = document.getElementById('loading');
+            const canvas = document.getElementById('pdf-canvas');
+            
+            loading.style.display = 'block';
+            canvas.style.display = 'none';
+
+            pdfjsLib.getDocument(url).promise.then(function(pdfDoc_) {
+                pdfDoc = pdfDoc_;
+                document.getElementById('page-count').textContent = pdfDoc.numPages;
+                
+                // Initial/first page rendering
+                renderPage(pageNum);
+                
+                loading.style.display = 'none';
+                canvas.style.display = 'block';
+            }).catch(function(error) {
+                console.error('Error loading PDF:', error);
+                loading.innerHTML = '<div class="error">Error loading PDF: ' + error.message + '<br><br>Please check if the PDF file exists and is accessible.</div>';
+            });
+        }
+
+        /**
+         * Initialize the viewer
+         */
+        function init() {
+            if (!pdfUrl) {
+                document.getElementById('loading').innerHTML = '<div class="error">No PDF URL provided. Please specify a PDF file to view.</div>';
+                return;
+            }
+            
+            loadPDF(pdfUrl);
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Handle keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            // Prevent default for our shortcuts
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case '+':
+                    case '=':
+                        e.preventDefault();
+                        zoomIn();
+                        break;
+                    case '-':
+                    case '_':
+                        e.preventDefault();
+                        zoomOut();
+                        break;
+                    case '0':
+                        e.preventDefault();
+                        scale = 1;
+                        document.getElementById('zoom-select').value = scale;
+                        queueRenderPage(pageNum);
+                        break;
+                    case 'w':
+                    case 'W':
+                        e.preventDefault();
+                        fitToWidth();
+                        break;
+                    case 'h':
+                    case 'H':
+                        e.preventDefault();
+                        fitToHeight();
+                        break;
+                }
+            } else {
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        previousPage();
+                        break;
+                    case 'ArrowRight':
+                        nextPage();
+                        break;
+                    case '+':
+                    case '=':
+                        zoomIn();
+                        break;
+                    case '-':
+                    case '_':
+                        zoomOut();
+                        break;
+                    case 'w':
+                    case 'W':
+                        fitToWidth();
+                        break;
+                    case 'h':
+                    case 'H':
+                        fitToHeight();
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

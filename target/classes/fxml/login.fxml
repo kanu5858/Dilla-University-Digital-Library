@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="et.edu.dilla.dulib.ui.controller.LoginController">
+    <center>
+        <HBox spacing="18" BorderPane.alignment="CENTER">
+            <VBox HBox.hgrow="ALWAYS" prefWidth="520" style="-fx-background-color: linear-gradient(to bottom right, #1F7A3A, #2FA24A);">
+                <padding>
+                    <Insets topRightBottomLeft="40" />
+                </padding>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <ImageView fitWidth="120" fitHeight="120" preserveRatio="true">
+                        <Image url="@../images/du-logo.png"/>
+                    </ImageView>
+                    <Label text="Dilla University Digital Library" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: 800;"/>
+                </HBox>
+                <Region VBox.vgrow="ALWAYS"/>
+                <Label text="Access Knowledge Digitally" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: 900;"/>
+                <Label text="Welcome to the Dilla University Digital Library." style="-fx-text-fill: rgba(255,255,255,0.85); -fx-font-size: 14px;"/>
+            </VBox>
+
+            <VBox spacing="12" prefWidth="420">
+                <padding>
+                    <Insets topRightBottomLeft="40" />
+                </padding>
+                <VBox spacing="6">
+                    <Label text="Welcome Back" style="-fx-font-size: 28px; -fx-font-weight: 900;"/>
+                    <Label text="Please sign in to continue." style="-fx-text-fill: #6B7280;"/>
+                </VBox>
+
+                <VBox spacing="8" styleClass="du-card">
+                    <Label text="Email" style="-fx-font-weight: 700;"/>
+                    <TextField fx:id="emailField" promptText="student@dilla.edu.et" />
+
+                    <Label text="Password" style="-fx-font-weight: 700;"/>
+                    <PasswordField fx:id="passwordField" promptText="••••••••" />
+
+                    <Label fx:id="errorLabel" style="-fx-text-fill: #B91C1C;" wrapText="true"/>
+
+                    <Button fx:id="loginButton" text="Sign In" maxWidth="Infinity" styleClass="du-primary"/>
+                    <Button fx:id="createAccountButton" text="Create Account" maxWidth="Infinity" styleClass="du-secondary"/>
+                </VBox>
+            </VBox>
+        </HBox>
+    </center>
+    <padding>
+        <Insets top="0" right="0" bottom="0" left="0"/>
+    </padding>
+</BorderPane>

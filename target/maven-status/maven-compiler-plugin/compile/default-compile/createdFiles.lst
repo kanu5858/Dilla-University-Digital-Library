@@ -1,0 +1,17 @@
+et\edu\dilla\dulib\repo\BookshelfRepository.class
+et\edu\dilla\dulib\model\User.class
+et\edu\dilla\dulib\service\AggregatedBookSearchService.class
+et\edu\dilla\dulib\repo\UserRepository.class
+et\edu\dilla\dulib\service\BookSearchService.class
+et\edu\dilla\dulib\service\OpenLibraryService.class
+et\edu\dilla\dulib\service\AuthService.class
+et\edu\dilla\dulib\service\GutendexService.class
+et\edu\dilla\dulib\repo\UserRepository$UserRow.class
+et\edu\dilla\dulib\config\AppConfig.class
+et\edu\dilla\dulib\service\GoogleBooksService.class
+et\edu\dilla\dulib\App.class
+et\edu\dilla\dulib\service\OpenLibraryClient.class
+et\edu\dilla\dulib\db\SchemaInitializer.class
+et\edu\dilla\dulib\model\BookSearchItem.class
+et\edu\dilla\dulib\db\Database.class
+et\edu\dilla\dulib\model\SavedBook.class

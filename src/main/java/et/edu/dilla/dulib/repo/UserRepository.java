@@ -1,0 +1,66 @@
+package et.edu.dilla.dulib.repo;
+
+import et.edu.dilla.dulib.db.Database;
+import et.edu.dilla.dulib.model.User;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Optional;
+
+public final class UserRepository {
+
+    private final Database database;
+
+    public UserRepository(Database database) {
+        this.database = database;
+    }
+
+    public Optional<UserRow> findByEmail(String email) {
+        String sql = "SELECT id, email, password_hash, is_admin FROM app_user WHERE email = ?";
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(new UserRow(
+                    rs.getLong("id"),
+                    rs.getString("email"),
+                    rs.getString("password_hash"),
+                    rs.getBoolean("is_admin")
+                ));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public User create(String email, String passwordHash) {
+        String sql = "INSERT INTO app_user(email, password_hash) VALUES (?, ?)";
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, email);
+            ps.setString(2, passwordHash);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new IllegalStateException("No generated key");
+                }
+                long id = keys.getLong(1);
+                return new User(id, email, false);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public record UserRow(long id, String email, String passwordHash, boolean isAdmin) {
+        public User toUser() {
+            return new User(id, email, isAdmin);
+        }
+    }
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<VBox spacing="8" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="et.edu.dilla.dulib.ui.controller.AdminBookUploadController">
+    <padding>
+        <Insets top="12" right="12" bottom="12" left="12"/>
+    </padding>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
+            <Image url="@../images/du-logo.png"/>
+        </ImageView>
+        <Label text="Upload Dilla University Book" styleClass="header" />
+    </HBox>
+    <GridPane hgap="8" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="20" />
+            <ColumnConstraints percentWidth="80" />
+        </columnConstraints>
+        <Label text="Title:" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+        <TextField fx:id="titleField" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+
+        <Label text="Authors:" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+        <TextField fx:id="authorsField" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+
+        <Label text="Year:" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+        <TextField fx:id="yearField" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+
+        <Label text="File:" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+        <HBox spacing="8" GridPane.rowIndex="3" GridPane.columnIndex="1">
+            <TextField fx:id="filePathField" editable="false" HBox.hgrow="ALWAYS" />
+            <Button text="Choose..." fx:id="chooseButton" />
+        </HBox>
+    </GridPane>
+
+    <HBox spacing="8">
+        <Button text="Upload" fx:id="uploadButton" />
+        <Button text="Back" onAction="#onBack" />
+        <Label fx:id="statusLabel" />
+    </HBox>
+</VBox>

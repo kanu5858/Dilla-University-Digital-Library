@@ -1,0 +1,69 @@
+.root {
+    -du-green: #1F7A3A;
+    -du-green-2: #2FA24A;
+    -du-yellow: #F2D31B;
+
+    -du-bg: #F7F8FA;
+    -du-card: #FFFFFF;
+    -du-text: #111827;
+    -du-muted: #6B7280;
+
+    -fx-font-family: "Segoe UI";
+    -fx-background-color: -du-bg;
+}
+
+.du-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -du-text;
+}
+
+.du-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -du-muted;
+}
+
+.du-card {
+    -fx-background-color: -du-card;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-border-color: rgba(17, 24, 39, 0.08);
+    -fx-padding: 18;
+}
+
+.button.du-primary {
+    -fx-background-color: -du-green;
+    -fx-text-fill: white;
+    -fx-font-weight: 700;
+    -fx-background-radius: 10;
+    -fx-padding: 10 14;
+}
+
+.button.du-primary:hover {
+    -fx-background-color: -du-green-2;
+}
+
+.button.du-secondary {
+    -fx-background-color: transparent;
+    -fx-text-fill: -du-green;
+    -fx-font-weight: 700;
+    -fx-border-color: rgba(31, 122, 58, 0.35);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 10 14;
+}
+
+.text-field, .password-field {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: rgba(17, 24, 39, 0.12);
+    -fx-background-color: white;
+    -fx-padding: 10 12;
+}
+
+.list-view {
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: rgba(17, 24, 39, 0.08);
+    -fx-background-color: white;
+}
