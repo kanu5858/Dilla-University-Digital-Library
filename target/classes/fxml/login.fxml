@@ -19,7 +19,7 @@
                     <Label text="Dilla University Digital Library" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: 800;"/>
                 </HBox>
                 <Region VBox.vgrow="ALWAYS"/>
-                <Label text="Access Knowledge Digitally" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: 900;"/>
+                <Label text="Access Knowledge Digitally!" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: 900;"/>
                 <Label text="Welcome to the Dilla University Digital Library." style="-fx-text-fill: rgba(255,255,255,0.85); -fx-font-size: 14px;"/>
             </VBox>
 

@@ -8,6 +8,8 @@ import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,7 +45,7 @@ public class GoogleBooksService implements BookSearchService {
                 } else {
                     throw new RuntimeException("Google Books API returned status: " + response.statusCode());
                 }
-            } catch (Exception e) {
+            } catch (IOException | InterruptedException e) {
                 throw new RuntimeException("Failed to search Google Books", e);
             }
         });
@@ -56,12 +58,9 @@ public class GoogleBooksService implements BookSearchService {
         
         if (items != null && items.isArray()) {
             for (JsonNode item : items) {
-                JsonNode volumeInfo = item.get("volumeInfo");
-                if (volumeInfo != null) {
-                    BookSearchItem bookItem = parseBookItem(volumeInfo);
-                    if (bookItem != null) {
-                        results.add(bookItem);
-                    }
+                BookSearchItem bookItem = parseBookItem(item);
+                if (bookItem != null) {
+                    results.add(bookItem);
                 }
             }
         }
@@ -69,8 +68,11 @@ public class GoogleBooksService implements BookSearchService {
         return results;
     }
     
-    private BookSearchItem parseBookItem(JsonNode volumeInfo) {
-        String title = volumeInfo.get("title").asText();
+    private BookSearchItem parseBookItem(JsonNode item) {
+        JsonNode volumeInfo = item.get("volumeInfo");
+        if (volumeInfo == null) return null;
+
+        String title = volumeInfo.has("title") ? volumeInfo.get("title").asText() : "Unknown Title";
         
         // Extract authors
         StringBuilder authors = new StringBuilder();
@@ -85,16 +87,13 @@ public class GoogleBooksService implements BookSearchService {
         // Extract publication year
         Integer year = null;
         JsonNode publishedDate = volumeInfo.get("publishedDate");
-        if (publishedDate != null) {
-            String dateStr = publishedDate.asText();
-            if (dateStr.length() >= 4) {
+        if (publishedDate != null && publishedDate.asText().length() >= 4) {
                 try {
-                    year = Integer.parseInt(dateStr.substring(0, 4));
+                    year = Integer.parseInt(publishedDate.asText().substring(0, 4));
                 } catch (NumberFormatException e) {
                     // Ignore if year can't be parsed
                 }
             }
-        }
         
         // Extract cover image URL for Google Books
         String googleBooksCoverUrl = null;
@@ -106,15 +105,45 @@ public class GoogleBooksService implements BookSearchService {
             }
         }
         
-        // Create Open Library key for compatibility (Google Books specific)
-        String googleBooksId = volumeInfo.has("id") ? "/works/" + volumeInfo.get("id").asText() : null;
+        // Determine Read URL (PDF or Web Reader)
+        String readUrl = null;
+        JsonNode accessInfo = item.get("accessInfo");
+        if (accessInfo != null) {
+            // Try to find PDF download link
+            JsonNode pdf = accessInfo.get("pdf");
+            if (pdf != null && pdf.has("isAvailable") && pdf.get("isAvailable").asBoolean()) {
+                if (pdf.has("downloadLink")) {
+                    readUrl = pdf.get("downloadLink").asText();
+                }
+            }
+            
+            // Fallback to web reader link
+            if (readUrl == null && accessInfo.has("webReaderLink")) {
+                readUrl = accessInfo.get("webReaderLink").asText();
+            }
+        }
         
+        // Fallback to preview link
+        if (readUrl == null && volumeInfo.has("previewLink")) {
+            readUrl = volumeInfo.get("previewLink").asText();
+        }
+        
+        // Fallback to canonical volume link
+        if (readUrl == null && volumeInfo.has("canonicalVolumeLink")) {
+            readUrl = volumeInfo.get("canonicalVolumeLink").asText();
+        }
+        
+        // If we still don't have a URL but have an ID, construct a generic one
+        if (readUrl == null && item.has("id")) {
+            readUrl = "https://books.google.com/books?id=" + item.get("id").asText();
+        }
+
         // For Google Books, we'll use a special negative cover ID to distinguish from Open Library
-        // and store the URL in the key for retrieval
         Integer coverId = googleBooksCoverUrl != null ? -1 : null;
         
+        // Use the read URL as the key
         return new BookSearchItem(
-            googleBooksId,
+            readUrl,
             title,
             authors.length() > 0 ? authors.toString() : null,
             coverId,
@@ -129,18 +158,29 @@ public class GoogleBooksService implements BookSearchService {
     
     @Override
     public boolean isAvailable() {
-        // Simple availability check - Google Books API doesn't require authentication
-        return true;
+        try {
+            // Quick health check by testing the Google Books API
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(BASE_URL + "?q=test&maxResults=1"))
+                    .timeout(java.time.Duration.ofSeconds(5))
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            return response.statusCode() == 200;
+        } catch (java.io.IOException | InterruptedException e) {
+            System.err.println("Google Books availability check failed: " + e.getMessage());
+            return false;
+        }
     }
     
-    public String getCoverUrl(String googleBooksId) {
-        if (googleBooksId == null || !googleBooksId.contains("/works/")) {
-            return null;
-        }
+    public String getCoverUrl(String key) {
+        if (key == null) return null;
         
-        // Extract the actual Google Books ID from our format
-        String actualId = googleBooksId.replace("/works/", "");
-        String url = BASE_URL + "/" + actualId;
+        String id = extractIdFromUrl(key);
+        if (id == null) return null;
+        
+        String url = BASE_URL + "/" + id;
         
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -163,8 +203,23 @@ public class GoogleBooksService implements BookSearchService {
                     }
                 }
             }
-        } catch (Exception e) {
+        } catch (IOException | InterruptedException e) {
             System.err.println("Failed to get Google Books cover: " + e.getMessage());
+        }
+        return null;
+    }
+    
+    private String extractIdFromUrl(String url) {
+        // Handle old format /works/ID
+        if (url.startsWith("/works/")) {
+            return url.substring(7);
+        }
+        
+        // Handle URL parameter id=ID
+        Pattern pattern = Pattern.compile("[?&]id=([^&]+)");
+        Matcher matcher = pattern.matcher(url);
+        if (matcher.find()) {
+            return matcher.group(1);
         }
         
         return null;

@@ -11,6 +11,16 @@
             <padding>
                 <Insets topRightBottomLeft="14" />
             </padding>
+            <Button fx:id="backButton" styleClass="du-secondary">
+                <graphic>
+                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                        <Image url="@../images/left-arrow.png"/>
+                    </ImageView>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Go back to dashboard"/>
+                </tooltip>
+            </Button>
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
                     <Image url="@../images/du-logo.png"/>

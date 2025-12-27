@@ -32,8 +32,21 @@ public class OpenLibraryService implements BookSearchService {
     
     @Override
     public boolean isAvailable() {
-        // Open Library doesn't require authentication, so always available
-        return true;
+        try {
+            // Quick health check by making a simple request
+            String testUrl = client.config.openLibraryBaseUrl() + "/search.json?q=test&limit=1";
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create(testUrl))
+                    .timeout(java.time.Duration.ofSeconds(5))
+                    .GET()
+                    .build();
+            
+            java.net.http.HttpResponse<String> resp = client.http.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+            return resp.statusCode() != 503 && resp.statusCode() < 500;
+        } catch (Exception e) {
+            System.err.println("Open Library availability check failed: " + e.getMessage());
+            return false;
+        }
     }
     
     public String coverUrl(Integer coverId) {

@@ -43,6 +43,10 @@
     -fx-background-color: -du-green-2;
 }
 
+.button.du-secondary:hover {
+    -fx-background-color: -du-muted-2;
+}
+
 .button.du-secondary {
     -fx-background-color: transparent;
     -fx-text-fill: -du-green;

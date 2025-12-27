@@ -2,9 +2,11 @@ package et.edu.dilla.dulib.service;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -34,7 +36,8 @@ public class GutendexService implements BookSearchService {
     public CompletableFuture<List<BookSearchItem>> search(String query, int limit) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                String url = BASE_URL + "?search=" + query.replace(" ", "+") + "&page_size=" + limit;
+                String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
+                String url = BASE_URL + "?search=" + encodedQuery + "&page_size=" + limit;
                 HttpRequest request = HttpRequest.newBuilder()
                         .uri(URI.create(url))
                         .GET()
@@ -47,7 +50,9 @@ public class GutendexService implements BookSearchService {
                 } else {
                     throw new RuntimeException("Gutendex API returned status: " + response.statusCode());
                 }
-            } catch (Exception e) {
+            } catch (IOException | InterruptedException e) {
+                // Log the cause for better debugging
+                System.err.println("Gutendex search failed for query '" + query + "': " + e.getMessage());
                 throw new RuntimeException("Failed to search Gutendex", e);
             }
         });
@@ -88,22 +93,35 @@ public class GutendexService implements BookSearchService {
                 }
             }
 
-            // find a readable format (prefer text/html, then text/plain)
+            // find a readable format (prefer pdf, then html, then text/plain)
             String readUrl = null;
             JsonNode formats = item.get("formats");
             if (formats != null && formats.isObject()) {
-                Iterator<Map.Entry<String, JsonNode>> fields = formats.fields();
-                // prefer html
+                // Check for PDF first
                 for (Iterator<Map.Entry<String, JsonNode>> it = formats.fields(); it.hasNext();) {
                     Map.Entry<String, JsonNode> f = it.next();
                     String mime = f.getKey();
                     String url = f.getValue().asText();
-                    if (mime != null && mime.toLowerCase().contains("html")) {
+                    if (mime != null && mime.toLowerCase().contains("pdf")) {
                         readUrl = url;
                         break;
                     }
                 }
 
+                // If no PDF, check for HTML
+                if (readUrl == null) {
+                    for (Iterator<Map.Entry<String, JsonNode>> it = formats.fields(); it.hasNext();) {
+                        Map.Entry<String, JsonNode> f = it.next();
+                        String mime = f.getKey();
+                        String url = f.getValue().asText();
+                        if (mime != null && mime.toLowerCase().contains("html")) {
+                            readUrl = url;
+                            break;
+                        }
+                    }
+                }
+
+                // If no HTML, check for plain text
                 if (readUrl == null) {
                     for (Iterator<Map.Entry<String, JsonNode>> it = formats.fields(); it.hasNext();) {
                         Map.Entry<String, JsonNode> f = it.next();
@@ -138,6 +156,19 @@ public class GutendexService implements BookSearchService {
 
     @Override
     public boolean isAvailable() {
-        return true;
+        try {
+            // Quick health check by testing the Gutendex API
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(BASE_URL + "?page_size=1"))
+                    .timeout(java.time.Duration.ofSeconds(5))
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            return response.statusCode() == 200;
+        } catch (java.io.IOException | InterruptedException e) {
+            System.err.println("Gutendex availability check failed: " + e.getMessage());
+            return false;
+        }
     }
 }

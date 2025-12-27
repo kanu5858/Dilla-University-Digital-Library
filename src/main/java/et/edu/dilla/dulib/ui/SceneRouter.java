@@ -29,37 +29,33 @@ public final class SceneRouter {
     }
 
     public void showLogin() {
-        Scene scene = load("/fxml/login.fxml");
-        stage.setScene(scene);
-        stage.setMinWidth(980);
-        stage.setMinHeight(620);
+        load("/fxml/login.fxml");
+        if (stage.getScene() != null) {
+            stage.setMinWidth(980);
+            stage.setMinHeight(620);
+        }
     }
 
     public void showRegister() {
-        Scene scene = load("/fxml/register.fxml");
-        stage.setScene(scene);
+        load("/fxml/register.fxml");
     }
 
     public void showDashboard() {
-        Scene scene = load("/fxml/dashboard.fxml");
-        stage.setScene(scene);
+        load("/fxml/dashboard.fxml");
     }
 
     public void showHome() {
-        Scene scene = load("/fxml/home.fxml");
-        stage.setScene(scene);
+        load("/fxml/home.fxml");
     }
 
     public void showBookshelf() {
-        Scene scene = load("/fxml/bookshelf.fxml");
-        stage.setScene(scene);
+        load("/fxml/bookshelf.fxml");
     }
 
     public void showDULibrary() {
         System.out.println("DEBUG: showDULibrary() called");
         try {
-            Scene scene = load("/fxml/du_library.fxml");
-            stage.setScene(scene);
+            load("/fxml/du_library.fxml");
             System.out.println("DEBUG: DU Library scene set successfully");
         } catch (Exception e) {
             System.out.println("DEBUG: Error loading DU Library: " + e.getMessage());
@@ -86,15 +82,13 @@ public final class SceneRouter {
 
             Parent root = loader.load();
             System.out.println("DEBUG: FXML loaded successfully");
-            Scene scene = new Scene(root);
-            scene.getStylesheets().add(SceneRouter.class.getResource("/css/theme.css").toExternalForm());
             
             // Get the controller and load the book
             BookReaderController controller = loader.getController();
             System.out.println("DEBUG: Got controller, loading book");
             controller.loadBook(book);
             
-            stage.setScene(scene);
+            setRoot(root);
             System.out.println("DEBUG: Scene set, book reader should be visible");
         } catch (IOException e) {
             System.out.println("DEBUG: Error in showReader: " + e.getMessage());
@@ -102,15 +96,15 @@ public final class SceneRouter {
         }
     }
 
-    private Scene load(String fxml) {
+    private void load(String fxml) {
         try {
             FXMLLoader loader = new FXMLLoader(SceneRouter.class.getResource(fxml));
             loader.setControllerFactory(type -> {
                 if (type == LoginController.class) {
-                    return new LoginController(ctx, this, "borugolichao@gmail.com");
+                    return new LoginController(ctx, this, "");
                 }
                 if (type == RegisterController.class) {
-                    return new RegisterController(ctx, this, "borugolichao@gmail.com");
+                    return new RegisterController(ctx, this, "");
                 }
                 if (type == DashboardController.class) {
                     return new DashboardController(ctx, this);
@@ -135,12 +129,20 @@ public final class SceneRouter {
             });
 
             Parent root = loader.load();
-            Scene scene = new Scene(root);
-            scene.setUserData(loader.getController());
-            scene.getStylesheets().add(SceneRouter.class.getResource("/css/theme.css").toExternalForm());
-            return scene;
+            setRoot(root);
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+    }
+    
+    private void setRoot(Parent root) {
+        Scene scene = stage.getScene();
+        if (scene == null) {
+            scene = new Scene(root);
+            scene.getStylesheets().add(SceneRouter.class.getResource("/css/theme.css").toExternalForm());
+            stage.setScene(scene);
+        } else {
+            scene.setRoot(root);
         }
     }
 
@@ -164,9 +166,7 @@ public final class SceneRouter {
                 }
             });
             Parent root = loader.load();
-            Scene scene = new Scene(root);
-            scene.getStylesheets().add(SceneRouter.class.getResource("/css/theme.css").toExternalForm());
-            stage.setScene(scene);
+            setRoot(root);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -192,9 +192,7 @@ public final class SceneRouter {
                 }
             });
             Parent root = loader.load();
-            Scene scene = new Scene(root);
-            scene.getStylesheets().add(SceneRouter.class.getResource("/css/theme.css").toExternalForm());
-            stage.setScene(scene);
+            setRoot(root);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

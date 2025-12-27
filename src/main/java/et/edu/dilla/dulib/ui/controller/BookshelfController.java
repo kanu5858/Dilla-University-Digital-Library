@@ -2,6 +2,7 @@ package et.edu.dilla.dulib.ui.controller;
 
 import java.util.List;
 
+import et.edu.dilla.dulib.model.BookSearchItem;
 import et.edu.dilla.dulib.model.SavedBook;
 import et.edu.dilla.dulib.model.User;
 import et.edu.dilla.dulib.ui.AppContext;
@@ -14,6 +15,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 
@@ -34,8 +36,7 @@ public final class BookshelfController {
     @FXML
     private void initialize() {
         statusLabel.setText("");
-        backButton.setOnAction(e -> router.showDashboard());
-
+        backButton.setOnAction(e -> router.showHome());
         reload();
     }
 
@@ -56,71 +57,42 @@ public final class BookshelfController {
         statusLabel.setText("You have " + items.size() + " saved books");
     }
 
-    private VBox createBookCard(SavedBook book) {
-        // A4 paper size is approximately 210mm x 297mm
-        // For book cards, we'll use a proportion that fits well in a grid
+    private StackPane createBookCard(SavedBook book) {
         VBox card = new VBox(5);
-        card.setPrefWidth(160);  // Adjusted for A4 proportion
-        card.setPrefHeight(280); // Adjusted for A4 proportion
+        card.setPrefWidth(160);
+        card.setPrefHeight(280);
         card.setPadding(new Insets(10));
         card.setStyle("-fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-background-color: white; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);");
         card.setAlignment(Pos.TOP_CENTER);
         
-        // Create book cover image
         ImageView coverView = new ImageView();
         coverView.setFitWidth(120);
-        coverView.setFitHeight(160); // Adjusted for A4 proportion (2:3 ratio)
+        coverView.setFitHeight(160);
         coverView.setPreserveRatio(true);
         coverView.setSmooth(true);
         
-        // Load cover image if available
         if (book.coverId() != null) {
-            String coverUrl;
-            // Check if it's a Google Books book (has Google Books ID and special cover ID)
-            if (book.openLibraryKey() != null && book.openLibraryKey().contains("/works/") && 
-                !book.openLibraryKey().startsWith("/works/OL") && book.coverId() == -1) {
-                // Google Books - get cover URL from Google Books service
-                coverUrl = ctx.googleBooks().getCoverUrl(book.openLibraryKey());
-                if (coverUrl != null) {
-                    coverView.setImage(new Image(coverUrl, true));
-                } else {
-                    coverView.setStyle("-fx-background-color: #f3f4f6; -fx-border-color: #d1d5db; -fx-border-width: 1;");
-                }
-            } else {
-                // Open Library format
-                coverUrl = "https://covers.openlibrary.org/b/id/" + book.coverId() + "-M.jpg";
-                coverView.setImage(new Image(coverUrl, true));
-            }
+            String coverUrl = "https://covers.openlibrary.org/b/id/" + book.coverId() + "-M.jpg";
+            coverView.setImage(new Image(coverUrl, true));
         } else {
-            // Default placeholder cover
             coverView.setStyle("-fx-background-color: #f3f4f6; -fx-border-color: #d1d5db; -fx-border-width: 1;");
         }
 
-        // Create title label
         Label title = new Label(book.title());
         title.setWrapText(true);
         title.setMaxWidth(140);
         title.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #1f2937; -fx-text-alignment: center;");
 
-        // Create author label
-        String authorText = book.authors();
-        if (authorText == null || authorText.isBlank()) {
-            authorText = "Unknown author";
-        }
+        String authorText = book.authors() != null && !book.authors().isBlank() ? book.authors() : "Unknown author";
         Label author = new Label(authorText);
         author.setWrapText(true);
         author.setMaxWidth(140);
         author.setStyle("-fx-font-size: 10px; -fx-text-fill: #6b7280; -fx-text-alignment: center;");
 
-        // Create year label if available
-        String yearText = "";
-        if (book.firstPublishYear() != null) {
-            yearText = book.firstPublishYear().toString();
-        }
+        String yearText = book.firstPublishYear() != null ? book.firstPublishYear().toString() : "";
         Label year = new Label(yearText);
         year.setStyle("-fx-font-size: 10px; -fx-text-fill: #9ca3af; -fx-text-alignment: center;");
 
-        // Create buttons container - moved under the cover
         HBox buttonBox = new HBox(5);
         buttonBox.setAlignment(Pos.CENTER);
         buttonBox.setPadding(new Insets(5, 0, 0, 0));
@@ -138,10 +110,25 @@ public final class BookshelfController {
         removeButton.setOnAction(event -> onRemove(book));
         
         buttonBox.getChildren().addAll(readButton, removeButton);
-
-        // Add all components to card
         card.getChildren().addAll(coverView, title, author, year, buttonBox);
-        return card;
+
+        Label sourceLabel = new Label(getBookSource(book));
+        sourceLabel.setStyle("-fx-background-color: rgba(0,0,0,0.6); -fx-text-fill: white; -fx-font-size: 9px; -fx-padding: 2 5; -fx-background-radius: 0 0 8 0;");
+        StackPane.setAlignment(sourceLabel, Pos.TOP_LEFT);
+
+        return new StackPane(card, sourceLabel);
+    }
+    
+    private String getBookSource(SavedBook book) {
+        String key = book.openLibraryKey();
+        if (key == null) return "Unknown";
+        
+        if (key.startsWith("file:")) return "DU Library";
+        if (key.contains("gutendex.com")) return "Gutendex";
+        if (key.contains("archive.org")) return "Internet Archive";
+        if (key.startsWith("/works/OL")) return "Open Library";
+        
+        return "Online";
     }
 
     private void onRemove(SavedBook book) {
@@ -160,13 +147,9 @@ public final class BookshelfController {
     }
 
     private void onRead(SavedBook book) {
-        // Convert SavedBook to BookSearchItem for the reader
-        et.edu.dilla.dulib.model.BookSearchItem bookItem = new et.edu.dilla.dulib.model.BookSearchItem(
-            book.openLibraryKey(),
-            book.title(),
-            book.authors(),
-            book.coverId(),
-            book.firstPublishYear()
+        BookSearchItem bookItem = new BookSearchItem(
+            book.openLibraryKey(), book.title(), book.authors(),
+            book.coverId(), book.firstPublishYear(), book.college(), book.department()
         );
         router.showReader(bookItem);
     }

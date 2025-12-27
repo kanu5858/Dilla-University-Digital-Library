@@ -6,39 +6,54 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.web.WebView?>
 
-<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="et.edu.dilla.dulib.ui.controller.BookReaderController">
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="et.edu.dilla.dulib.ui.controller.BookReaderController" style="-fx-background-color: #f8f9fa;">
     <top>
-        <HBox spacing="10" BorderPane.alignment="CENTER">
-            <padding>
-                <Insets topRightBottomLeft="14" />
-            </padding>
-            <Button fx:id="backButton" styleClass="du-secondary">
-                <graphic>
-                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
-                        <Image url="@../images/left-arrow.png"/>
+        <VBox spacing="0" style="-fx-background-color: white; -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;">
+            <HBox spacing="12" alignment="CENTER_LEFT" style="-fx-padding: 12 16 8 16;">
+                <Button fx:id="backButton" styleClass="du-secondary" style="-fx-background-color: #6366f1; -fx-text-fill: white; -fx-background-radius: 6; -fx-cursor: hand;">
+                    <graphic>
+                        <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                            <Image url="@../images/left-arrow.png"/>
+                        </ImageView>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="Back to Library"/>
+                    </tooltip>
+                </Button>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <ImageView fitWidth="32" fitHeight="32" preserveRatio="true">
+                        <Image url="@../images/du-logo.png"/>
                     </ImageView>
-                </graphic>
-                <tooltip>
-                    <Tooltip text="Go back to previous page"/>
-                </tooltip>
-            </Button>
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
-                    <Image url="@../images/du-logo.png"/>
-                </ImageView>
-                <Label fx:id="titleLabel" text="Loading..." style="-fx-font-size: 18px; -fx-font-weight: 900;"/>
+                    <VBox spacing="2">
+                        <Label fx:id="titleLabel" text="Loading..." style="-fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: #1f2937;"/>
+                        <Label text="Dilla University Digital Library" style="-fx-font-size: 11px; -fx-text-fill: #6b7280; -fx-font-style: italic;"/>
+                    </VBox>
+                </HBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <HBox spacing="15" alignment="CENTER_RIGHT">
+                    <ProgressBar fx:id="progressBar" prefWidth="180" visible="false" style="-fx-accent: #6366f1;"/>
+                    <Label fx:id="statusLabel" style="-fx-text-fill: #6b7280; -fx-font-size: 13px; -fx-font-weight: 500;"/>
+                    <Button fx:id="retryButton" text="Retry" style="-fx-background-color: #10b981; -fx-text-fill: white; -fx-background-radius: 4; -fx-cursor: hand; -fx-font-size: 12px; -fx-padding: 4 12;" visible="false"/>
+                </HBox>
             </HBox>
-            <Region HBox.hgrow="ALWAYS"/>
-            <ProgressBar fx:id="progressBar" prefWidth="200" visible="false"/>
-            <Label fx:id="statusLabel" style="-fx-text-fill: #6B7280;"/>
-        </HBox>
+        </VBox>
     </top>
 
     <center>
-        <WebView fx:id="webView" VBox.vgrow="ALWAYS"/>
+        <StackPane>
+            <WebView fx:id="webView" style="-fx-background-color: white;"/>
+            <VBox fx:id="loadingOverlay" visible="false" alignment="CENTER" style="-fx-background-color: rgba(255,255,255,0.9);">
+                <ProgressIndicator progress="-1" style="-fx-progress-color: #6366f1;"/>
+                <Label fx:id="loadingText" text="Loading book..." style="-fx-font-size: 16px; -fx-text-fill: #6b7280; -fx-padding: 20 0 0 0;"/>
+            </VBox>
+        </StackPane>
     </center>
 
-    <padding>
-        <Insets top="0" right="0" bottom="0" left="0"/>
-    </padding>
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-background-color: white; -fx-border-color: #e0e0e0; -fx-border-width: 1 0 0 0; -fx-padding: 8 16;">
+            <Label text="Professional Digital Library Reader" style="-fx-font-size: 11px; -fx-text-fill: #9ca3af; -fx-font-style: italic;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="connectionStatus" text="Ready" style="-fx-font-size: 11px; -fx-text-fill: #059669; -fx-font-weight: 600;"/>
+        </HBox>
+    </bottom>
 </BorderPane>

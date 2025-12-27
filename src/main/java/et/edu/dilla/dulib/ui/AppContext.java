@@ -13,8 +13,8 @@ import et.edu.dilla.dulib.service.AggregatedBookSearchService;
 import et.edu.dilla.dulib.service.AuthService;
 import et.edu.dilla.dulib.service.BookSearchService;
 import et.edu.dilla.dulib.service.BookService;
-import et.edu.dilla.dulib.service.GoogleBooksService;
 import et.edu.dilla.dulib.service.GutendexService;
+import et.edu.dilla.dulib.service.InternetArchiveService;
 import et.edu.dilla.dulib.service.LocalLibraryService;
 import et.edu.dilla.dulib.service.OpenLibraryService;
 
@@ -29,7 +29,6 @@ public final class AppContext {
 
     private final AuthService authService;
     private final BookSearchService bookSearchService;
-    private final GoogleBooksService googleBooksService;
     private final GutendexService gutendexService;
     private final BookService bookService;
 
@@ -45,16 +44,17 @@ public final class AppContext {
 
         this.authService = new AuthService(userRepository);
         
-        // Initialize multiple book search services (include local saved books)
+        // Initialize multiple book search services
         List<BookSearchService> services = new ArrayList<>();
         OpenLibraryService openLibraryService = new OpenLibraryService(config);
         this.gutendexService = new GutendexService();
-        this.googleBooksService = new GoogleBooksService();
+        InternetArchiveService internetArchiveService = new InternetArchiveService();
         LocalLibraryService localLibraryService = new LocalLibraryService(this.savedBookRepository);
+        
         services.add(localLibraryService);
         services.add(openLibraryService);
         services.add(this.gutendexService);
-        services.add(this.googleBooksService);
+        services.add(internetArchiveService);
         
         // Create aggregated search service with 10 second timeout
         this.bookSearchService = new AggregatedBookSearchService(services, 10000);
@@ -79,10 +79,6 @@ public final class AppContext {
 
     public BookSearchService bookSearch() {
         return bookSearchService;
-    }
-
-    public GoogleBooksService googleBooks() {
-        return googleBooksService;
     }
 
     public BookService books() {

@@ -1,9 +1,6 @@
 package et.edu.dilla.dulib.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import et.edu.dilla.dulib.model.BookSearchItem;
-
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -13,6 +10,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import et.edu.dilla.dulib.model.BookSearchItem;
 
 public class InternetArchiveService implements BookSearchService {
 
@@ -30,8 +32,11 @@ public class InternetArchiveService implements BookSearchService {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 // Construct a query to find public domain books in PDF format
-                String encodedQuery = URLEncoder.encode(query, StandardCharsets.UTF_8);
-                String url = BASE_URL + "?q=title:(" + encodedQuery + ") AND mediatype:(texts) AND format:(PDF)&fl[]=identifier,title,creator,year&rows=" + limit + "&output=json";
+                String encodedQuery = "title:(" + URLEncoder.encode(query, StandardCharsets.UTF_8) + ") AND mediatype:(texts) AND format:(PDF)";
+                String url = BASE_URL + "?q=" + URLEncoder.encode(encodedQuery, StandardCharsets.UTF_8)
+                        + "&fl[]=" + URLEncoder.encode("identifier,title,creator,year", StandardCharsets.UTF_8)
+                        + "&rows=" + limit
+                        + "&output=json";
 
                 HttpRequest request = HttpRequest.newBuilder()
                         .uri(URI.create(url))
@@ -40,12 +45,16 @@ public class InternetArchiveService implements BookSearchService {
 
                 HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-                if (response.statusCode() == 200) {
-                    return parseResponse(response.body());
-                } else {
-                    throw new RuntimeException("Internet Archive API returned status: " + response.statusCode());
+                switch (response.statusCode()) {
+                    case 200:
+                        return parseResponse(response.body());
+                    case 503:
+                        System.err.println("Internet Archive temporarily unavailable (503) - service outage");
+                        return new ArrayList<>(); // Return empty list on service outage
+                    default:
+                        throw new RuntimeException("Internet Archive API returned status: " + response.statusCode());
                 }
-            } catch (Exception e) {
+            } catch (IOException | InterruptedException e) {
                 System.err.println("Internet Archive search failed for query '" + query + "': " + e.getMessage());
                 throw new RuntimeException("Failed to search Internet Archive", e);
             }
@@ -84,7 +93,7 @@ public class InternetArchiveService implements BookSearchService {
                     results.add(new BookSearchItem(pdfUrl, title, authors.toString(), null, year));
                 }
             }
-        } catch (Exception e) {
+        } catch (IOException e) {
             System.err.println("Failed to parse Internet Archive response: " + e.getMessage());
         }
         return results;
@@ -97,6 +106,19 @@ public class InternetArchiveService implements BookSearchService {
 
     @Override
     public boolean isAvailable() {
-        return true;
+        try {
+            // Quick health check by testing the Internet Archive API
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("https://archive.org/advancedsearch.php?q=test&output=json&rows=1"))
+                    .timeout(java.time.Duration.ofSeconds(5))
+                    .GET()
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            return response.statusCode() != 503 && response.statusCode() < 500;
+        } catch (IOException | InterruptedException e) {
+            System.err.println("Internet Archive availability check failed: " + e.getMessage());
+            return false;
+        }
     }
 }

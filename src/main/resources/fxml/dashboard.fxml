@@ -41,7 +41,7 @@
                 <Label text="Quick Actions" style="-fx-font-size: 20px; -fx-font-weight: 700;"/>
                 
                 <HBox spacing="15" alignment="CENTER">
-                    <Button fx:id="browseBooksButton" text="Browse Books" prefWidth="180" prefHeight="60" styleClass="du-primary"/>
+                    <Button fx:id="browseBooksButton" text="Browse Books" prefWidth="180" prefHeight="60" styleClass="du-secondary"/>
                     <Button fx:id="myBookshelfButton" text="My Bookshelf" prefWidth="180" prefHeight="60" styleClass="du-secondary"/>
                 </HBox>
                 

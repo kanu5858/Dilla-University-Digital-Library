@@ -8,6 +8,8 @@ public record SavedBook(
         Integer coverId,
         Integer firstPublishYear,
         String source,
-        String filePath
+        String filePath,
+        String college,
+        String department
 ) {
 }

@@ -55,12 +55,12 @@
     </top>
 
     <center>
-        <VBox spacing="10">
+        <VBox spacing="10" VBox.vgrow="ALWAYS">
             <padding>
                 <Insets topRightBottomLeft="14" />
             </padding>
             <Label fx:id="statusLabel" style="-fx-text-fill: #6B7280;"/>
-            <ScrollPane fx:id="scrollPane" VBox.vgrow="ALWAYS" fitToWidth="true">
+            <ScrollPane fx:id="scrollPane" VBox.vgrow="ALWAYS" fitToWidth="true" fitToHeight="true">
                 <TilePane fx:id="resultsGrid" hgap="20" vgap="20" prefWidth="Infinity" maxWidth="Infinity"/>
             </ScrollPane>
         </VBox>

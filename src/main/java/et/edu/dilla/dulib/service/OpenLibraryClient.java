@@ -1,10 +1,5 @@
 package et.edu.dilla.dulib.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import et.edu.dilla.dulib.config.AppConfig;
-import et.edu.dilla.dulib.model.BookSearchItem;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -16,11 +11,17 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import et.edu.dilla.dulib.config.AppConfig;
+import et.edu.dilla.dulib.model.BookSearchItem;
+
 public final class OpenLibraryClient {
 
-    private final AppConfig config;
-    private final ObjectMapper mapper;
-    private final HttpClient http;
+    final AppConfig config;
+    final ObjectMapper mapper;
+    final HttpClient http;
 
     public OpenLibraryClient(AppConfig config) {
         this.config = config;
@@ -33,6 +34,7 @@ public final class OpenLibraryClient {
     public List<BookSearchItem> search(String query, int limit) {
         String q = URLEncoder.encode(query, StandardCharsets.UTF_8);
         String url = config.openLibraryBaseUrl() + "/search.json?q=" + q + "&limit=" + Math.max(1, Math.min(limit, 50));
+        System.out.println("DEBUG: Open Library URL: " + url);
 
         HttpRequest req = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(20))
@@ -42,8 +44,16 @@ public final class OpenLibraryClient {
 
         try {
             HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
+            System.out.println("DEBUG: Open Library Response Status: " + resp.statusCode());
+
+            if (resp.statusCode() == 503) {
+                System.err.println("Open Library is temporarily unavailable (503 Service Unavailable).");
+                return new ArrayList<>(); // Return empty list
+            }
+            
             if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
-                throw new IllegalStateException("Open Library error: HTTP " + resp.statusCode());
+                System.err.println("Open Library error: HTTP " + resp.statusCode() + " for URL: " + url);
+                return new ArrayList<>(); // Return empty list on other errors too
             }
 
             JsonNode root = mapper.readTree(resp.body());
@@ -58,6 +68,21 @@ public final class OpenLibraryClient {
                 String title = d.path("title").asText(null);
                 if (key == null || title == null) {
                     continue;
+                }
+
+                // Default to the metadata page, but prefer a readable version from Internet Archive
+                String readUrl = "https://openlibrary.org" + key;
+                JsonNode iaNode = d.path("ia");
+                if (iaNode.isArray() && iaNode.size() > 0) {
+                    String iaId = iaNode.get(0).asText();
+                    if (iaId != null) {
+                        readUrl = "https://archive.org/details/" + iaId;
+                    }
+                } else if (iaNode.isTextual()) {
+                    String iaId = iaNode.asText();
+                    if (iaId != null) {
+                        readUrl = "https://archive.org/details/" + iaId;
+                    }
                 }
 
                 Integer coverId = d.hasNonNull("cover_i") ? d.get("cover_i").asInt() : null;
@@ -76,7 +101,8 @@ public final class OpenLibraryClient {
                     authors = "";
                 }
 
-                out.add(new BookSearchItem(key, title, authors, coverId, year));
+                // Use the determined readUrl as the key
+                out.add(new BookSearchItem(readUrl, title, authors, coverId, year));
             }
 
             return out;
