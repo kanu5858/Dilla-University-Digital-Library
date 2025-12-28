@@ -11,6 +11,7 @@ import et.edu.dilla.dulib.ui.controller.BookshelfController;
 import et.edu.dilla.dulib.ui.controller.DULibraryController;
 import et.edu.dilla.dulib.ui.controller.DashboardController;
 import et.edu.dilla.dulib.ui.controller.HomeController;
+import et.edu.dilla.dulib.ui.controller.HomeWithSidebarController;
 import et.edu.dilla.dulib.ui.controller.LoginController;
 import et.edu.dilla.dulib.ui.controller.RegisterController;
 import javafx.fxml.FXMLLoader;
@@ -45,7 +46,8 @@ public final class SceneRouter {
     }
 
     public void showHome() {
-        load("/fxml/home.fxml");
+        System.out.println("DEBUG: showHome() called - loading home_with_sidebar.fxml");
+        load("/fxml/home_with_sidebar.fxml");
     }
 
     public void showBookshelf() {
@@ -97,6 +99,7 @@ public final class SceneRouter {
     }
 
     private void load(String fxml) {
+        System.out.println("DEBUG: Loading FXML: " + fxml);
         try {
             FXMLLoader loader = new FXMLLoader(SceneRouter.class.getResource(fxml));
             loader.setControllerFactory(type -> {
@@ -111,6 +114,9 @@ public final class SceneRouter {
                 }
                 if (type == HomeController.class) {
                     return new HomeController(ctx, this);
+                }
+                if (type == HomeWithSidebarController.class) {
+                    return new HomeWithSidebarController(ctx, this);
                 }
                 if (type == BookshelfController.class) {
                     return new BookshelfController(ctx, this);

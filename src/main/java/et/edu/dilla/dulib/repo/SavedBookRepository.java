@@ -5,7 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import et.edu.dilla.dulib.db.Database;
@@ -51,7 +53,7 @@ public final class SavedBookRepository {
     }
 
     public Optional<SavedBook> findByOpenLibraryKey(String openLibraryKey) {
-        String sql = "SELECT id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department FROM saved_book WHERE openlibrary_key = ?";
+        String sql = "SELECT id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department, category FROM saved_book WHERE openlibrary_key = ?";
         try (Connection c = database.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, openLibraryKey);
@@ -66,13 +68,13 @@ public final class SavedBookRepository {
         }
     }
 
-    public SavedBook upsert(BookSearchItem item) {
-        String sql = "INSERT INTO saved_book(openlibrary_key, title, authors, cover_id, first_publish_year, college, department, source, file_path) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, 'admin', ?) " +
+    public SavedBook upsert(BookSearchItem item, String category) {
+        String sql = "INSERT INTO saved_book(openlibrary_key, title, authors, cover_id, first_publish_year, college, department, source, file_path, category) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, 'admin', ?, ?) " +
                 "ON CONFLICT (openlibrary_key) DO UPDATE SET " +
                 "title = EXCLUDED.title, authors = EXCLUDED.authors, cover_id = EXCLUDED.cover_id, first_publish_year = EXCLUDED.first_publish_year, " +
-                "college = EXCLUDED.college, department = EXCLUDED.department, source = EXCLUDED.source, file_path = EXCLUDED.file_path " +
-                "RETURNING id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department";
+                "college = EXCLUDED.college, department = EXCLUDED.department, source = EXCLUDED.source, file_path = EXCLUDED.file_path, category = EXCLUDED.category " +
+                "RETURNING id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department, category";
 
         try (Connection c = database.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -97,6 +99,7 @@ public final class SavedBookRepository {
                 filePath = filePath.substring(8);
             }
             ps.setString(8, filePath);
+            ps.setString(9, category);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
@@ -110,7 +113,7 @@ public final class SavedBookRepository {
     }
 
     public List<SavedBook> listAll() {
-        String sql = "SELECT id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department FROM saved_book ORDER BY title";
+        String sql = "SELECT id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department, category FROM saved_book ORDER BY title";
         
         try (Connection c = database.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -128,7 +131,7 @@ public final class SavedBookRepository {
     }
 
     public List<SavedBook> listAdminBooks() {
-        String sql = "SELECT id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department FROM saved_book WHERE source = 'admin' ORDER BY title";
+        String sql = "SELECT id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department, category FROM saved_book WHERE source = 'admin' ORDER BY title";
         
         try (Connection c = database.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -140,6 +143,28 @@ public final class SavedBookRepository {
                 }
                 return results;
             }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    
+    public Map<String, Integer> getCategoryStats() {
+        String sql = "SELECT category, COUNT(*) as count FROM saved_book WHERE source = 'admin' GROUP BY category";
+        Map<String, Integer> stats = new HashMap<>();
+        
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            
+            while (rs.next()) {
+                String category = rs.getString("category");
+                if (category == null || category.isBlank()) {
+                    category = "Other";
+                }
+                int count = rs.getInt("count");
+                stats.put(category, count);
+            }
+            return stats;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -156,7 +181,8 @@ public final class SavedBookRepository {
                 rs.getString("source"),
                 rs.getString("file_path"),
                 rs.getString("college"),
-                rs.getString("department")
+                rs.getString("department"),
+                rs.getString("category")
         );
     }
 }

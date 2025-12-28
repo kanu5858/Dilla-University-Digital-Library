@@ -19,7 +19,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.stage.FileChooser;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 public final class AdminBookUploadController {
 
@@ -34,14 +36,27 @@ public final class AdminBookUploadController {
     @FXML private TextField titleField;
     @FXML private TextField authorsField;
     @FXML private TextField yearField;
+    @FXML private ComboBox<String> categoryComboBox;
     @FXML private ComboBox<String> collegeComboBox;
     @FXML private ComboBox<String> departmentComboBox;
     @FXML private TextField filePathField;
     @FXML private Button chooseButton;
     @FXML private Button uploadButton;
     @FXML private Label statusLabel;
+    @FXML private Button backButton;
 
     private File selectedFile;
+    
+    private static final List<String> CATEGORIES = List.of(
+        "Book",
+        "Exam Paper",
+        "Research Paper",
+        "Lecture Notes",
+        "Thesis",
+        "Dissertation",
+        "Journal Article",
+        "Other"
+    );
     
     private static final Map<String, List<String>> COLLEGE_DEPARTMENTS = Map.of(
         "College of Engineering and Technology", List.of(
@@ -98,8 +113,19 @@ public final class AdminBookUploadController {
 
     @FXML
     private void initialize() {
+        chooseButton.setGraphic(new FontIcon("fas-folder-open"));
+        uploadButton.setGraphic(new FontIcon("fas-cloud-upload-alt"));
+        
+        if (backButton != null) {
+            backButton.setGraphic(new FontIcon("fas-arrow-left"));
+            backButton.setOnAction(e -> onBack());
+        }
+
         chooseButton.setOnAction(e -> chooseFile());
         uploadButton.setOnAction(e -> upload());
+        
+        categoryComboBox.getItems().addAll(CATEGORIES);
+        categoryComboBox.getSelectionModel().selectFirst();
         
         collegeComboBox.getItems().addAll(COLLEGE_DEPARTMENTS.keySet());
         collegeComboBox.setOnAction(e -> updateDepartments());
@@ -163,6 +189,7 @@ public final class AdminBookUploadController {
             String authors = authorsField.getText();
             String college = collegeComboBox.getValue();
             String department = departmentComboBox.getValue();
+            String category = categoryComboBox.getValue();
             
             Integer year = null;
             try {
@@ -175,7 +202,7 @@ public final class AdminBookUploadController {
 
             BookSearchItem item = new BookSearchItem(fileUri, title, authors, null, year, college, department);
             SavedBookRepository repo = ctx.savedBookRepository();
-            repo.upsert(item);
+            repo.upsert(item, category);
 
             statusLabel.setText("Uploaded and saved");
             

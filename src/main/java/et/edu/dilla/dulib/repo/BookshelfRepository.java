@@ -43,7 +43,7 @@ public final class BookshelfRepository {
     }
 
     public List<SavedBook> list(long userId) {
-        String sql = "SELECT sb.id, sb.openlibrary_key, sb.title, sb.authors, sb.cover_id, sb.first_publish_year, sb.source, sb.file_path, sb.college, sb.department " +
+        String sql = "SELECT sb.id, sb.openlibrary_key, sb.title, sb.authors, sb.cover_id, sb.first_publish_year, sb.source, sb.file_path, sb.college, sb.department, sb.category " +
                 "FROM user_bookshelf ub " +
                 "JOIN saved_book sb ON sb.id = ub.book_id " +
                 "WHERE ub.user_id = ? " +
@@ -65,7 +65,8 @@ public final class BookshelfRepository {
                             rs.getString("source"),
                             rs.getString("file_path"),
                             rs.getString("college"),
-                            rs.getString("department")
+                            rs.getString("department"),
+                            rs.getString("category")
                     ));
                 }
                 return out;

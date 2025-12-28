@@ -12,11 +12,6 @@
                 <Insets topRightBottomLeft="14" />
             </padding>
             <Button fx:id="backButton" styleClass="du-secondary">
-                <graphic>
-                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
-                        <Image url="@../images/left-arrow.png"/>
-                    </ImageView>
-                </graphic>
                 <tooltip>
                     <Tooltip text="Go back to dashboard"/>
                 </tooltip>
@@ -30,27 +25,25 @@
             <Region HBox.hgrow="ALWAYS"/>
             <TextField fx:id="searchField" promptText="Search DU Library books..." prefWidth="300"/>
             <Button fx:id="searchButton" styleClass="du-primary">
-                <graphic>
-                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
-                        <Image url="@../images/search.png"/>
-                    </ImageView>
-                </graphic>
                 <tooltip>
                     <Tooltip text="Search DU Library books"/>
                 </tooltip>
             </Button>
             <Button fx:id="refreshButton" styleClass="du-secondary">
-                <graphic>
-                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
-                        <Image url="@../images/rotate-right.png"/>
-                    </ImageView>
-                </graphic>
                 <tooltip>
                     <Tooltip text="Refresh library"/>
                 </tooltip>
             </Button>
-            <Button fx:id="bookshelfButton" text="My Bookshelf" styleClass="du-secondary"/>
-            <Button fx:id="logoutButton" text="Logout" styleClass="du-secondary"/>
+            <Button fx:id="bookshelfButton" styleClass="du-secondary">
+                <tooltip>
+                    <Tooltip text="My Bookshelf"/>
+                </tooltip>
+            </Button>
+            <Button fx:id="logoutButton" styleClass="du-secondary">
+                <tooltip>
+                    <Tooltip text="Logout"/>
+                </tooltip>
+            </Button>
         </HBox>
     </top>
 

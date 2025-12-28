@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import et.edu.dilla.dulib.model.BookSearchItem;
+import et.edu.dilla.dulib.model.CollegeDepartment;
 import et.edu.dilla.dulib.model.SavedBook;
 import et.edu.dilla.dulib.model.User;
 import et.edu.dilla.dulib.ui.AppContext;
@@ -17,7 +18,9 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -25,22 +28,29 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 public final class DULibraryController {
 
     private final AppContext ctx;
     private final SceneRouter router;
     private javafx.animation.PauseTransition searchDelay;
+    private String selectedCollege = null;
+    private String selectedDepartment = null;
 
     @FXML private Button backButton;
+    @FXML private Button sidebarToggleButton;
     @FXML private TextField searchField;
     @FXML private Button searchButton;
     @FXML private Button refreshButton;
     @FXML private Button bookshelfButton;
     @FXML private Button logoutButton;
     @FXML private Label statusLabel;
+    @FXML private Label currentSelectionLabel;
     @FXML private TilePane resultsGrid;
     @FXML private ScrollPane scrollPane;
+    @FXML private VBox collegesContainer;
+    @FXML private VBox sidebarContainer;
 
     public DULibraryController(AppContext ctx, SceneRouter router) {
         this.ctx = ctx;
@@ -50,13 +60,26 @@ public final class DULibraryController {
     @FXML
     private void initialize() {
         statusLabel.setText("");
+        if (currentSelectionLabel != null) {
+            currentSelectionLabel.setText("All Books");
+        }
 
         searchDelay = new javafx.animation.PauseTransition(Duration.millis(500));
         searchDelay.setOnFinished(e -> performLiveSearch());
 
+        searchButton.setGraphic(new FontIcon("fas-search"));
+        searchButton.setTooltip(new Tooltip("Search"));
         searchButton.setOnAction(e -> onSearch());
+        
         searchField.setOnAction(e -> onSearch());
+        
+        refreshButton.setGraphic(new FontIcon("fas-sync-alt"));
+        refreshButton.setTooltip(new Tooltip("Refresh"));
         refreshButton.setOnAction(e -> onRefresh());
+        
+        if (sidebarToggleButton != null) {
+            sidebarToggleButton.setOnAction(e -> toggleSidebar());
+        }
         
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null || newValue.trim().isEmpty()) {
@@ -68,8 +91,18 @@ public final class DULibraryController {
             }
         });
 
+        backButton.setGraphic(new FontIcon("fas-arrow-left"));
+        backButton.setTooltip(new Tooltip("Back"));
         backButton.setOnAction(e -> router.showHome());
+        
+        bookshelfButton.setText("");
+        bookshelfButton.setGraphic(new FontIcon("fas-bookmark"));
+        bookshelfButton.setTooltip(new Tooltip("My Bookshelf"));
         bookshelfButton.setOnAction(e -> router.showBookshelf());
+        
+        logoutButton.setText("");
+        logoutButton.setGraphic(new FontIcon("fas-sign-out-alt"));
+        logoutButton.setTooltip(new Tooltip("Logout"));
         logoutButton.setOnAction(e -> {
             ctx.clearCurrentUser();
             router.showLogin();
@@ -80,7 +113,179 @@ public final class DULibraryController {
             statusLabel.setText("Welcome, " + u.email());
         }
 
+        initializeSidebar();
         loadAllDULibraryBooks();
+    }
+
+    private void toggleSidebar() {
+        if (sidebarContainer != null) {
+            boolean isVisible = sidebarContainer.isVisible();
+            sidebarContainer.setVisible(!isVisible);
+            sidebarContainer.setManaged(!isVisible);
+        }
+    }
+
+    private void initializeSidebar() {
+        if (collegesContainer == null) return;
+
+        // Add "All Books" option
+        Button allBooksButton = createSidebarButton("All Books", null, null);
+        allBooksButton.setStyle("-fx-background-color: #3b82f6; -fx-text-fill: white;");
+        collegesContainer.getChildren().add(allBooksButton);
+        collegesContainer.getChildren().add(new Separator());
+
+        // Add colleges and departments
+        for (CollegeDepartment college : CollegeDepartment.DILLA_UNIVERSITY_COLLEGES) {
+            // College button
+            Button collegeButton = createSidebarButton(college.college(), college.college(), null);
+            collegesContainer.getChildren().add(collegeButton);
+
+            // Departments container (initially hidden)
+            VBox departmentsContainer = new VBox(2);
+            departmentsContainer.setPadding(new Insets(0, 0, 0, 20));
+            departmentsContainer.setManaged(false);
+            departmentsContainer.setVisible(false);
+
+            for (String department : college.departments()) {
+                Button deptButton = createSidebarButton("  " + department, college.college(), department);
+                deptButton.setStyle("-fx-font-size: 11px; -fx-background-color: #f8f9fa; -fx-text-fill: #6c757d;");
+                departmentsContainer.getChildren().add(deptButton);
+            }
+
+            // Toggle departments visibility
+            collegeButton.setOnAction(e -> {
+                boolean isVisible = departmentsContainer.isVisible();
+                departmentsContainer.setVisible(!isVisible);
+                departmentsContainer.setManaged(!isVisible);
+                
+                // Update button style
+                if (isVisible) {
+                    collegeButton.setStyle("-fx-background-color: #6c757d; -fx-text-fill: white;");
+                } else {
+                    collegeButton.setStyle("-fx-background-color: #3b82f6; -fx-text-fill: white;");
+                }
+                
+                // Also trigger selection logic for the college
+                resetAllButtonStyles();
+                collegeButton.setStyle("-fx-background-color: #3b82f6; -fx-text-fill: white;");
+                selectedCollege = college.college();
+                selectedDepartment = null;
+                if (currentSelectionLabel != null) {
+                    currentSelectionLabel.setText(college.college());
+                }
+                filterBooksBySelection();
+            });
+
+            collegesContainer.getChildren().add(departmentsContainer);
+            collegesContainer.getChildren().add(new Separator());
+        }
+    }
+
+    private Button createSidebarButton(String text, String college, String department) {
+        Button button = new Button(text);
+        button.setMaxWidth(Double.MAX_VALUE);
+        button.setAlignment(Pos.CENTER_LEFT);
+        button.setStyle("-fx-background-color: #6c757d; -fx-text-fill: white; -fx-border-radius: 4; -fx-background-radius: 4;");
+        button.setPadding(new Insets(8, 12, 8, 12));
+
+        if (department != null || college == null) { // For departments or "All Books"
+             button.setOnAction(e -> {
+                // Reset all button styles
+                resetAllButtonStyles();
+                
+                // Highlight selected button
+                button.setStyle("-fx-background-color: #3b82f6; -fx-text-fill: white;");
+                
+                // Update selection
+                selectedCollege = college;
+                selectedDepartment = department;
+                
+                // Update current selection label
+                if (currentSelectionLabel != null) {
+                    if (college == null) {
+                        currentSelectionLabel.setText("All Books");
+                    } else if (department == null) {
+                        currentSelectionLabel.setText(college);
+                    } else {
+                        currentSelectionLabel.setText(department);
+                    }
+                }
+                
+                // Filter books based on selection
+                filterBooksBySelection();
+            });
+        }
+
+        return button;
+    }
+
+    private void resetAllButtonStyles() {
+        for (javafx.scene.Node node : collegesContainer.getChildren()) {
+            if (node instanceof Button button) {
+                if (button.getText().equals("All Books")) {
+                    button.setStyle("-fx-background-color: #6c757d; -fx-text-fill: white;");
+                } else if (!button.getText().startsWith("  ")) {
+                    button.setStyle("-fx-background-color: #6c757d; -fx-text-fill: white;");
+                }
+            } else if (node instanceof VBox vbox) {
+                 for (javafx.scene.Node child : vbox.getChildren()) {
+                     if (child instanceof Button button) {
+                         button.setStyle("-fx-font-size: 11px; -fx-background-color: #f8f9fa; -fx-text-fill: #6c757d;");
+                     }
+                 }
+            }
+        }
+    }
+
+    private void filterBooksBySelection() {
+        if (selectedCollege == null) {
+            loadAllDULibraryBooks();
+            return;
+        }
+
+        statusLabel.setText("Loading books for " + (selectedDepartment != null ? selectedDepartment : selectedCollege) + "...");
+        
+        // Use a TilePane for filtered results
+        TilePane filteredGrid = new TilePane();
+        filteredGrid.setHgap(20);
+        filteredGrid.setVgap(20);
+        filteredGrid.setPrefColumns(4);
+        scrollPane.setContent(filteredGrid);
+
+        Thread t = new Thread(() -> {
+            try {
+                List<SavedBook> allBooks = ctx.books().listAdminBooks();
+                
+                List<SavedBook> filteredBooks = allBooks.stream()
+                    .filter(book -> {
+                        if (selectedDepartment != null) {
+                            return selectedDepartment.equals(book.department());
+                        } else {
+                            return selectedCollege.equals(book.college());
+                        }
+                    })
+                    .collect(Collectors.toList());
+
+                Platform.runLater(() -> {
+                    if (filteredBooks.isEmpty()) {
+                        statusLabel.setText("No books found for " + (selectedDepartment != null ? selectedDepartment : selectedCollege));
+                    } else {
+                        statusLabel.setText("Found " + filteredBooks.size() + " books");
+                        for (SavedBook book : filteredBooks) {
+                            BookSearchItem bookItem = new BookSearchItem(
+                                book.openLibraryKey(), book.title(), book.authors(),
+                                book.coverId(), book.firstPublishYear(), book.college(), book.department()
+                            );
+                            filteredGrid.getChildren().add(createBookCard(bookItem));
+                        }
+                    }
+                });
+            } catch (Exception ex) {
+                Platform.runLater(() -> statusLabel.setText("Error filtering books: " + ex.getMessage()));
+            }
+        }, "DULibraryFilter");
+        t.setDaemon(true);
+        t.start();
     }
 
     private StackPane createBookCard(BookSearchItem item) {
@@ -123,16 +328,20 @@ public final class DULibraryController {
         buttonBox.setAlignment(Pos.CENTER);
         buttonBox.setPadding(new Insets(5, 0, 0, 0));
         
-        Button readButton = new Button("Read");
-        readButton.setPrefWidth(60);
-        readButton.setPrefHeight(25);
-        readButton.setStyle("-fx-font-size: 10px; -fx-background-color: #d97706; -fx-text-fill: white; -fx-border-radius: 4;");
+        Button readButton = new Button();
+        readButton.setGraphic(new FontIcon("fas-book-open"));
+        readButton.setTooltip(new Tooltip("Read"));
+        readButton.setPrefWidth(30);
+        readButton.setPrefHeight(30);
+        readButton.setStyle("-fx-font-size: 12px; -fx-background-color: #d97706; -fx-text-fill: white; -fx-border-radius: 4;");
         readButton.setOnAction(event -> onRead(item));
         
-        Button saveButton = new Button("Save");
-        saveButton.setPrefWidth(60);
-        saveButton.setPrefHeight(25);
-        saveButton.setStyle("-fx-font-size: 10px; -fx-background-color: #10b981; -fx-text-fill: white; -fx-border-radius: 4;");
+        Button saveButton = new Button();
+        saveButton.setGraphic(new FontIcon("fas-bookmark"));
+        saveButton.setTooltip(new Tooltip("Save"));
+        saveButton.setPrefWidth(30);
+        saveButton.setPrefHeight(30);
+        saveButton.setStyle("-fx-font-size: 12px; -fx-background-color: #10b981; -fx-text-fill: white; -fx-border-radius: 4;");
         saveButton.setOnAction(event -> onSave(item));
         
         buttonBox.getChildren().addAll(readButton, saveButton);
@@ -241,7 +450,15 @@ public final class DULibraryController {
 
         Thread t = new Thread(() -> {
             try {
-                List<BookSearchItem> results = ctx.savedBookRepository().search(q, 50);
+                // Only search admin books (DU Library)
+                List<SavedBook> allAdminBooks = ctx.books().listAdminBooks();
+                String query = q.toLowerCase();
+                
+                List<BookSearchItem> results = allAdminBooks.stream()
+                    .filter(b -> (b.title() != null && b.title().toLowerCase().contains(query)) || 
+                                 (b.authors() != null && b.authors().toLowerCase().contains(query)))
+                    .map(b -> new BookSearchItem(b.openLibraryKey(), b.title(), b.authors(), b.coverId(), b.firstPublishYear(), b.college(), b.department()))
+                    .collect(Collectors.toList());
                 
                 Platform.runLater(() -> {
                     if (results.isEmpty()) {

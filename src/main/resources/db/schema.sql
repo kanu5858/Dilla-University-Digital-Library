@@ -17,11 +17,13 @@ CREATE TABLE IF NOT EXISTS saved_book (
     file_path TEXT,
     college TEXT,
     department TEXT,
+    category TEXT DEFAULT 'Book',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 ALTER TABLE saved_book ADD COLUMN IF NOT EXISTS college TEXT;
 ALTER TABLE saved_book ADD COLUMN IF NOT EXISTS department TEXT;
+ALTER TABLE saved_book ADD COLUMN IF NOT EXISTS category TEXT DEFAULT 'Book';
 
 CREATE TABLE IF NOT EXISTS user_bookshelf (
     user_id BIGINT NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,

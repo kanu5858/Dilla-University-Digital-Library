@@ -12,12 +12,14 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 public final class BookshelfController {
 
@@ -97,16 +99,20 @@ public final class BookshelfController {
         buttonBox.setAlignment(Pos.CENTER);
         buttonBox.setPadding(new Insets(5, 0, 0, 0));
         
-        Button readButton = new Button("Read");
-        readButton.setPrefWidth(60);
-        readButton.setPrefHeight(25);
-        readButton.setStyle("-fx-font-size: 10px; -fx-background-color: #3b82f6; -fx-text-fill: white; -fx-border-radius: 4;");
+        Button readButton = new Button();
+        readButton.setGraphic(new FontIcon("fas-book-open"));
+        readButton.setTooltip(new Tooltip("Read"));
+        readButton.setPrefWidth(30);
+        readButton.setPrefHeight(30);
+        readButton.setStyle("-fx-font-size: 12px; -fx-background-color: #3b82f6; -fx-text-fill: white; -fx-border-radius: 4;");
         readButton.setOnAction(event -> onRead(book));
         
-        Button removeButton = new Button("Remove");
-        removeButton.setPrefWidth(60);
-        removeButton.setPrefHeight(25);
-        removeButton.setStyle("-fx-font-size: 10px; -fx-background-color: #ef4444; -fx-text-fill: white; -fx-border-radius: 4;");
+        Button removeButton = new Button();
+        removeButton.setGraphic(new FontIcon("fas-trash"));
+        removeButton.setTooltip(new Tooltip("Remove"));
+        removeButton.setPrefWidth(30);
+        removeButton.setPrefHeight(30);
+        removeButton.setStyle("-fx-font-size: 12px; -fx-background-color: #ef4444; -fx-text-fill: white; -fx-border-radius: 4;");
         removeButton.setOnAction(event -> onRemove(book));
         
         buttonBox.getChildren().addAll(readButton, removeButton);

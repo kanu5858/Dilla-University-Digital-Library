@@ -10,6 +10,7 @@ public record SavedBook(
         String source,
         String filePath,
         String college,
-        String department
+        String department,
+        String category
 ) {
 }

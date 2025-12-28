@@ -17,6 +17,7 @@
 
     <HBox spacing="10">
         <Button text="Upload Book" fx:id="uploadButton" styleClass="du-primary" />
+        <Button text="Manage Colleges" fx:id="manageCollegesButton" styleClass="du-secondary" />
         <Button text="Manage Users" fx:id="usersButton" styleClass="du-secondary" />
         <Button text="Back" fx:id="backButton" styleClass="du-secondary" />
     </HBox>

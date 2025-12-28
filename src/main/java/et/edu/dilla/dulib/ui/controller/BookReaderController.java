@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.VBox;
 import javafx.scene.web.WebView;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 public final class BookReaderController {
 
@@ -36,9 +37,11 @@ public final class BookReaderController {
         // This method is automatically called by JavaFX when the FXML is loaded
         // IDE may show "never used" warning - this is a false positive
         // Changed from showDashboard to showHome
+        backButton.setGraphic(new FontIcon("fas-arrow-left"));
         backButton.setOnAction(e -> router.showHome());
         
         // Setup retry button
+        retryButton.setGraphic(new FontIcon("fas-redo"));
         retryButton.setOnAction(e -> {
             if (currentBook != null) {
                 retryButton.setVisible(false);

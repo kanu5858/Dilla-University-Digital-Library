@@ -7,6 +7,7 @@
     -du-card: #FFFFFF;
     -du-text: #111827;
     -du-muted: #6B7280;
+    -du-muted-2: #E5E7EB; /* Added this variable */
 
     -fx-font-family: "Segoe UI";
     -fx-background-color: -du-bg;

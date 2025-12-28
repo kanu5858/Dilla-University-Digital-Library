@@ -11,6 +11,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -18,6 +19,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 public final class HomeController {
 
@@ -117,16 +119,20 @@ public final class HomeController {
         buttonBox.setAlignment(Pos.CENTER);
         buttonBox.setPadding(new Insets(5, 0, 0, 0));
         
-        Button readButton = new Button("Read");
-        readButton.setPrefWidth(60);
-        readButton.setPrefHeight(25);
-        readButton.setStyle("-fx-font-size: 10px; -fx-background-color: #3b82f6; -fx-text-fill: white; -fx-border-radius: 4;");
+        Button readButton = new Button();
+        readButton.setGraphic(new FontIcon("fas-book-open"));
+        readButton.setTooltip(new Tooltip("Read"));
+        readButton.setPrefWidth(30);
+        readButton.setPrefHeight(30);
+        readButton.setStyle("-fx-font-size: 12px; -fx-background-color: #3b82f6; -fx-text-fill: white; -fx-border-radius: 4;");
         readButton.setOnAction(event -> onRead(item));
         
-        Button saveButton = new Button("Save");
-        saveButton.setPrefWidth(60);
-        saveButton.setPrefHeight(25);
-        saveButton.setStyle("-fx-font-size: 10px; -fx-background-color: #10b981; -fx-text-fill: white; -fx-border-radius: 4;");
+        Button saveButton = new Button();
+        saveButton.setGraphic(new FontIcon("fas-bookmark"));
+        saveButton.setTooltip(new Tooltip("Save"));
+        saveButton.setPrefWidth(30);
+        saveButton.setPrefHeight(30);
+        saveButton.setStyle("-fx-font-size: 12px; -fx-background-color: #10b981; -fx-text-fill: white; -fx-border-radius: 4;");
         saveButton.setOnAction(event -> onSave(item));
         
         buttonBox.getChildren().addAll(readButton, saveButton);
