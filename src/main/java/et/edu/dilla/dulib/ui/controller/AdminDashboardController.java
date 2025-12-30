@@ -14,7 +14,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.util.Pair;
-import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.util.ArrayList;
 import java.util.Optional;
@@ -37,13 +36,8 @@ public final class AdminDashboardController {
 
     @FXML
     private void initialize() {
-        uploadButton.setGraphic(new FontIcon("fas-upload"));
-        usersButton.setGraphic(new FontIcon("fas-users"));
-        manageCollegesButton.setGraphic(new FontIcon("fas-university"));
-        backButton.setGraphic(new FontIcon("fas-arrow-left"));
-
         uploadButton.setOnAction(e -> router.showAdminUpload());
-        usersButton.setOnAction(e -> statusLabel.setText("Manage users coming soon"));
+        usersButton.setOnAction(e -> router.showUsersManagement());
         manageCollegesButton.setOnAction(e -> showManageCollegesDialog());
         backButton.setOnAction(e -> router.showDashboard());
     }

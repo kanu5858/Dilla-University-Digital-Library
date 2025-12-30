@@ -20,6 +20,7 @@
         <postgres.version>42.7.4</postgres.version>
         <jbcrypt.version>0.4</jbcrypt.version>
         <ikonli.version>12.3.1</ikonli.version>
+        <flexmark.version>0.64.8</flexmark.version>
     </properties>
 
     <dependencies>
@@ -89,6 +90,13 @@
             <groupId>org.kordamp.ikonli</groupId>
             <artifactId>ikonli-fontawesome5-pack</artifactId>
             <version>${ikonli.version}</version>
+        </dependency>
+
+        <!-- Flexmark for Markdown rendering -->
+        <dependency>
+            <groupId>com.vladsch.flexmark</groupId>
+            <artifactId>flexmark-all</artifactId>
+            <version>${flexmark.version}</version>
         </dependency>
     </dependencies>
 

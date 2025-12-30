@@ -13,6 +13,7 @@ import et.edu.dilla.dulib.service.AggregatedBookSearchService;
 import et.edu.dilla.dulib.service.AuthService;
 import et.edu.dilla.dulib.service.BookSearchService;
 import et.edu.dilla.dulib.service.BookService;
+import et.edu.dilla.dulib.service.OpenRouterService;
 import et.edu.dilla.dulib.service.GutendexService;
 import et.edu.dilla.dulib.service.InternetArchiveService;
 import et.edu.dilla.dulib.service.LocalLibraryService;
@@ -31,6 +32,7 @@ public final class AppContext {
     private final BookSearchService bookSearchService;
     private final GutendexService gutendexService;
     private final BookService bookService;
+    private final OpenRouterService openRouterService;
 
     private User currentUser;
 
@@ -43,6 +45,7 @@ public final class AppContext {
         this.bookshelfRepository = new BookshelfRepository(database);
 
         this.authService = new AuthService(userRepository);
+        this.openRouterService = new OpenRouterService();
         
         // Initialize multiple book search services
         List<BookSearchService> services = new ArrayList<>();
@@ -83,6 +86,14 @@ public final class AppContext {
 
     public BookService books() {
         return bookService;
+    }
+    
+    public OpenRouterService openRouter() {
+        return openRouterService;
+    }
+
+    public UserRepository users() {
+        return userRepository;
     }
 
     public User currentUser() {

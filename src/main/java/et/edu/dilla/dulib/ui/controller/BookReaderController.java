@@ -1,6 +1,7 @@
 package et.edu.dilla.dulib.ui.controller;
 
 import et.edu.dilla.dulib.model.BookSearchItem;
+import et.edu.dilla.dulib.ui.AppContext;
 import et.edu.dilla.dulib.ui.SceneRouter;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
@@ -9,12 +10,13 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.scene.web.WebView;
-import org.kordamp.ikonli.javafx.FontIcon;
 
 public final class BookReaderController {
 
+    private final AppContext ctx;
     private final SceneRouter router;
     private BookSearchItem currentBook;
 
@@ -27,32 +29,56 @@ public final class BookReaderController {
     @FXML private Label loadingText;
     @FXML private Label connectionStatus;
     @FXML private Button retryButton;
+    
+    // AI Assistant UI
+    @FXML private Button askAIButton;
+    @FXML private VBox aiOverlay;
+    @FXML private Button closeAIButton;
+    @FXML private VBox chatHistory;
+    @FXML private TextField aiInput;
+    @FXML private Button sendAIButton;
+    @FXML private Button copyTextButton;
+    @FXML private Button readWithAIButton;
 
-    public BookReaderController(SceneRouter router) {
+    public BookReaderController(AppContext ctx, SceneRouter router) {
+        this.ctx = ctx;
         this.router = router;
     }
 
     @FXML
     private void initialize() {
-        // This method is automatically called by JavaFX when the FXML is loaded
-        // IDE may show "never used" warning - this is a false positive
-        // Changed from showDashboard to showHome
-        backButton.setGraphic(new FontIcon("fas-arrow-left"));
-        backButton.setOnAction(e -> router.showHome());
+        backButton.setOnAction(e -> {
+            if (currentBook != null && currentBook.openLibraryKey() != null && currentBook.openLibraryKey().startsWith("file:")) {
+                router.showDULibrary();
+            } else {
+                router.showBookshelf();
+            }
+        });
         
-        // Setup retry button
-        retryButton.setGraphic(new FontIcon("fas-redo"));
+        // Optimize WebView performance on startup
+        webView.getEngine().setJavaScriptEnabled(true);
+        webView.getEngine().setCreatePopupHandler(null); // Block popups for performance
+        webView.setCache(true); // Enable caching
+        
         retryButton.setOnAction(e -> {
             if (currentBook != null) {
                 retryButton.setVisible(false);
                 loadBook(currentBook);
             }
         });
-        
-        // Initially hide retry button
         retryButton.setVisible(false);
         
-        // Setup web view loading listener
+        // AI UI setup
+        askAIButton.setOnAction(e -> aiOverlay.setVisible(true));
+        closeAIButton.setOnAction(e -> aiOverlay.setVisible(false));
+        sendAIButton.setOnAction(e -> onSendToAI());
+        aiInput.setOnAction(e -> onSendToAI());
+        aiOverlay.setVisible(false);
+        
+        // Text selection and AI reading setup
+        copyTextButton.setOnAction(e -> onCopySelectedText());
+        readWithAIButton.setOnAction(e -> onReadSelectedWithAI());
+        
         webView.getEngine().getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
             if (newState == Worker.State.RUNNING) {
                 Platform.runLater(() -> {
@@ -66,51 +92,9 @@ public final class BookReaderController {
                 Platform.runLater(() -> {
                     progressBar.setVisible(false);
                     loadingOverlay.setVisible(false);
-                    // Check if the loaded page is an outage page or error page
-                    try {
-                        String url = webView.getEngine().getLocation();
-                        String title = (String) webView.getEngine().executeScript("document.title");
-                        String content = (String) webView.getEngine().executeScript("document.body.innerText");
-                        
-                        // Check for service outage
-                        if ((url != null && url.contains("archive.org") && 
-                             (title != null && (title.contains("Temporarily Offline") || title.contains("Service Unavailable") || title.contains("503")))) ||
-                            (url != null && url.contains("openlibrary.org") && 
-                             (title != null && (title.contains("Temporarily Offline") || title.contains("Service Unavailable") || title.contains("503"))))) {
-                            
-                            statusLabel.setText("Digital library temporarily unavailable");
-                            connectionStatus.setText("Service Unavailable");
-                            connectionStatus.setStyle("-fx-font-size: 11px; -fx-text-fill: #ef4444; -fx-font-weight: 600;");
-                            showServiceOutageMessage();
-                            System.out.println("DEBUG: Detected service outage page for: " + currentBook.title());
-                        }
-                        // Check for 404 or page not found
-                        else if (content != null && (content.contains("404") || content.contains("not found") || content.contains("Page not found"))) {
-                            statusLabel.setText("Book not found");
-                            connectionStatus.setText("Not Found");
-                            connectionStatus.setStyle("-fx-font-size: 11px; -fx-text-fill: #ef4444; -fx-font-weight: 600;");
-                            showBookNotFoundMessage();
-                            System.out.println("DEBUG: Book not found: " + currentBook.title());
-                        }
-                        // Check for access denied
-                        else if (content != null && (content.contains("access denied") || content.contains("forbidden") || content.contains("restricted"))) {
-                            statusLabel.setText("Access restricted");
-                            connectionStatus.setText("Access Denied");
-                            connectionStatus.setStyle("-fx-font-size: 11px; -fx-text-fill: #f59e0b; -fx-font-weight: 600;");
-                            showAccessDeniedMessage();
-                            System.out.println("DEBUG: Access denied for book: " + currentBook.title());
-                        }
-                        else {
-                            statusLabel.setText("Ready");
-                            connectionStatus.setText("Connected");
-                            connectionStatus.setStyle("-fx-font-size: 11px; -fx-text-fill: #059669; -fx-font-weight: 600;");
-                        }
-                    } catch (Exception e) {
-                        // If we can't check the page content, assume it loaded successfully
-                        statusLabel.setText("Ready");
-                        connectionStatus.setText("Connected");
-                        connectionStatus.setStyle("-fx-font-size: 11px; -fx-text-fill: #059669; -fx-font-weight: 600;");
-                    }
+                    statusLabel.setText("Ready");
+                    connectionStatus.setText("Connected");
+                    connectionStatus.setStyle("-fx-font-size: 11px; -fx-text-fill: #059669; -fx-font-weight: 600;");
                 });
             } else if (newState == Worker.State.FAILED) {
                 Platform.runLater(() -> {
@@ -120,37 +104,15 @@ public final class BookReaderController {
                     connectionStatus.setText("Connection Failed");
                     connectionStatus.setStyle("-fx-font-size: 11px; -fx-text-fill: #ef4444; -fx-font-weight: 600;");
                     
-                    // Get detailed error information
                     Throwable error = webView.getEngine().getLoadWorker().getException();
                     String errorMsg = "Failed to load the book.";
-                    boolean isTimeout = false;
-                    
                     if (error != null) {
                         errorMsg += "\n\nError details: " + error.getMessage();
-                        System.err.println("DEBUG: WebView load error for " + currentBook.title() + ": " + error.getMessage());
-                        
-                        // Check if it's a timeout error
                         if (error.getMessage() != null && error.getMessage().toLowerCase().contains("timeout")) {
-                            isTimeout = true;
-                            errorMsg = "Connection timed out while loading the book.";
-                            retryButton.setVisible(true); // Show retry button for timeouts
-                        }
-                        
-                        error.printStackTrace();
-                    }
-                    
-                    // Check if it's a CORS or network issue
-                    String url = webView.getEngine().getLocation();
-                    if (url != null && (url.contains("openlibrary.org") || url.contains("archive.org"))) {
-                        if (isTimeout) {
-                            errorMsg += "\n\nThis happens when:\n• The connection to the digital library is slow\n• The book file is large and takes time to load\n• There are network connectivity issues\n\nPlease try again or check your internet connection.";
-                        } else {
-                            errorMsg += "\n\nThis may be due to:\n• Network connectivity issues\n• CORS restrictions in WebView\n• Service temporarily unavailable\n\nPlease try again or check your internet connection.";
+                            retryButton.setVisible(true);
                         }
                     }
-                    
                     showErrorMessage(errorMsg);
-                    System.out.println("DEBUG: WebView load failed for: " + currentBook.title());
                 });
             }
         });
@@ -159,88 +121,93 @@ public final class BookReaderController {
     public void loadBook(BookSearchItem book) {
         this.currentBook = book;
         titleLabel.setText(book.title());
-        statusLabel.setText("Initializing...");
+        statusLabel.setText("Loading book...");
         progressBar.setVisible(true);
         
+        // Optimize WebView performance
+        webView.getEngine().setJavaScriptEnabled(true);
+        webView.getEngine().setCreatePopupHandler(null); // Block popups
+        
         String bookUrl = null;
-
-        // The openLibraryKey() field already contains the full URL to load
-        // It can be either an Open Library URL or an Internet Archive URL
         if (book.openLibraryKey() != null && (book.openLibraryKey().startsWith("http://") || book.openLibraryKey().startsWith("https://"))) {
             bookUrl = book.openLibraryKey();
-            System.out.println("DEBUG: Loading book from URL: " + bookUrl);
         } else if (book.openLibraryKey() != null && book.openLibraryKey().startsWith("file://")) {
             bookUrl = book.openLibraryKey();
-            System.out.println("DEBUG: Loading local file: " + bookUrl);
         } else if (book.openLibraryKey() != null && book.openLibraryKey().contains("/works/")) {
-            // Fallback: construct Open Library URL from work key
             bookUrl = "https://openlibrary.org" + book.openLibraryKey();
-            System.out.println("DEBUG: Constructed Open Library URL: " + bookUrl);
         }
 
         if (bookUrl != null) {
-            // Check file extension and handle accordingly
-            String lowerUrl = bookUrl.toLowerCase();
-            
-            // Use switch for better performance and readability
-            switch (getFileType(lowerUrl)) {
-                case PDF:
-                    System.out.println("DEBUG: Loading PDF file with online reader: " + bookUrl);
-                    statusLabel.setText("Loading PDF viewer...");
-                    loadPDFWithOnlineReader(bookUrl);
-                    break;
-                case TEXT_HTML:
-                    System.out.println("DEBUG: Loading text/HTML file: " + bookUrl);
-                    statusLabel.setText("Loading book content...");
-                    webView.getEngine().load(bookUrl);
-                    break;
-                case LOCAL_FILE:
-                    handleLocalFile(lowerUrl, bookUrl);
-                    break;
-                case ONLINE_BOOK:
-                default:
-                    System.out.println("DEBUG: Loading online book: " + bookUrl);
-                    statusLabel.setText("Connecting to digital library...");
-                    webView.getEngine().load(bookUrl);
-                    break;
+            // Load with optimized settings
+            if (bookUrl.endsWith(".pdf")) {
+                statusLabel.setText("Loading PDF viewer...");
+                loadPDFWithOnlineReader(bookUrl);
+            } else {
+                statusLabel.setText("Loading book content...");
+                // Preload the URL for faster loading
+                webView.getEngine().getLoadWorker().cancel(); // Cancel any previous loading
+                webView.getEngine().load(bookUrl);
             }
         } else {
             statusLabel.setText("No readable URL available for this book.");
             progressBar.setVisible(false);
-            showErrorMessage("This book is not available for reading. Please try another book or check back later.");
-            System.out.println("DEBUG: No URL available for book: " + book.title());
+            showErrorMessage("This book is not available for reading.");
         }
     }
-
-    private enum FileType {
-        PDF, TEXT_HTML, LOCAL_FILE, ONLINE_BOOK
-    }
-
-    private FileType getFileType(String url) {
-        if (url.endsWith(".pdf")) {
-            return FileType.PDF;
-        } else if (url.endsWith(".txt") || url.endsWith(".html") || url.endsWith(".htm")) {
-            return FileType.TEXT_HTML;
-        } else if (url.startsWith("file://")) {
-            return FileType.LOCAL_FILE;
-        } else {
-            return FileType.ONLINE_BOOK;
-        }
-    }
-
-    private void handleLocalFile(String lowerUrl, String originalUrl) {
-        String fileName = lowerUrl.substring(lowerUrl.lastIndexOf('/') + 1);
-        if (fileName.endsWith(".pdf") || fileName.endsWith(".txt") || fileName.endsWith(".html") || fileName.endsWith(".htm")) {
-            System.out.println("DEBUG: Loading readable local file: " + originalUrl);
-            statusLabel.setText("Loading local file...");
-            webView.getEngine().load(originalUrl);
-        } else {
-            // Unsupported format
-            progressBar.setVisible(false);
-            statusLabel.setText("Unsupported file format");
-            showErrorMessage("Unsupported file format: " + fileName + ".\n\nSupported formats:\n• PDF files (.pdf)\n• Text files (.txt)\n• HTML files (.html, .htm)\n\nPlease convert the file to a supported format or choose a different book.");
-            System.out.println("DEBUG: Unsupported file format: " + fileName);
-        }
+    
+    private void onSendToAI() {
+        String userMessage = aiInput.getText();
+        if (userMessage == null || userMessage.isBlank()) return;
+        
+        // Add user message to chat history
+        Label userLabel = new Label("You: " + userMessage);
+        userLabel.setWrapText(true);
+        userLabel.setStyle("-fx-background-color: #e0f2fe; -fx-padding: 8; -fx-background-radius: 8;");
+        chatHistory.getChildren().add(userLabel);
+        
+        aiInput.clear();
+        
+        // Call Gemini API
+        Thread t = new Thread(() -> {
+            try {
+                String bookText = "";
+                try {
+                    // Try to get text from the page, but don't fail if we can't (e.g. cross-origin)
+                    Object result = webView.getEngine().executeScript("document.body.innerText");
+                    if (result != null) {
+                        bookText = result.toString();
+                    }
+                } catch (Exception e) {
+                    // Ignore JS errors
+                }
+                
+                String context = "";
+                if (!bookText.isEmpty()) {
+                    context = "Context from the book being read (first 2000 chars): " + 
+                              (bookText.length() > 2000 ? bookText.substring(0, 2000) : bookText) + "\n\n";
+                }
+                
+                String prompt = context + "User Question: " + userMessage;
+                
+                String openRouterResponse = ctx.openRouter().askAI(prompt);
+                
+                Platform.runLater(() -> {
+                    Label aiLabel = new Label("AI Assistant: " + openRouterResponse);
+                    aiLabel.setWrapText(true);
+                    aiLabel.setStyle("-fx-background-color: #f3f4f6; -fx-padding: 8; -fx-background-radius: 8;");
+                    chatHistory.getChildren().add(aiLabel);
+                });
+                
+            } catch (Exception e) {
+                Platform.runLater(() -> {
+                    Label errorLabel = new Label("Error: " + e.getMessage());
+                    errorLabel.setStyle("-fx-text-fill: red;");
+                    chatHistory.getChildren().add(errorLabel);
+                });
+            }
+        });
+        t.setDaemon(true);
+        t.start();
     }
 
     private void loadPDFWithOnlineReader(String pdfUrl) {
@@ -255,6 +222,9 @@ public final class BookReaderController {
             String viewerUrl = viewerPath + "?url=" + encodedPdfUrl;
             
             System.out.println("DEBUG: Loading PDF viewer: " + viewerUrl);
+            
+            // Optimize PDF loading
+            webView.getEngine().setJavaScriptEnabled(true);
             webView.getEngine().load(viewerUrl);
             
         } catch (Exception e) {
@@ -265,34 +235,47 @@ public final class BookReaderController {
         }
     }
 
-    private void showServiceOutageMessage() {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Digital Library Temporarily Unavailable");
-            alert.setHeaderText("Service Outage");
-            alert.setContentText("The digital library service is temporarily unavailable. This is usually due to maintenance or technical issues.\n\nPlease try again in a few minutes or contact support if the issue persists.");
-            alert.showAndWait();
-        });
+    private void onCopySelectedText() {
+        try {
+            // Get selected text from WebView
+            String selectedText = (String) webView.getEngine().executeScript(
+                "window.getSelection().toString()"
+            );
+            
+            if (selectedText != null && !selectedText.trim().isEmpty()) {
+                // Copy to clipboard
+                java.util.Map<javafx.scene.input.DataFormat, Object> content = 
+                    java.util.Collections.singletonMap(javafx.scene.input.DataFormat.PLAIN_TEXT, selectedText);
+                javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
+                statusLabel.setText("Text copied to clipboard");
+            } else {
+                statusLabel.setText("No text selected");
+            }
+        } catch (Exception e) {
+            statusLabel.setText("Failed to copy text");
+            System.err.println("Error copying text: " + e.getMessage());
+        }
     }
 
-    private void showBookNotFoundMessage() {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Book Not Available");
-            alert.setHeaderText("Book Not Found");
-            alert.setContentText("The requested book could not be found in the digital library.\n\nThis may happen if:\n• The book was removed from the library\n• The book ID has changed\n• There's a temporary catalog issue\n\nPlease search for the book again or try a different book.");
-            alert.showAndWait();
-        });
-    }
-
-    private void showAccessDeniedMessage() {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Access Restricted");
-            alert.setHeaderText("Access Denied");
-            alert.setContentText("This book has access restrictions and cannot be read at this time.\n\nSome books may have:\n• Geographic restrictions\n• Limited licensing\n• Copyright protection\n\nPlease check if you have the proper permissions or contact library staff.");
-            alert.showAndWait();
-        });
+    private void onReadSelectedWithAI() {
+        try {
+            // Get selected text from WebView
+            String selectedText = (String) webView.getEngine().executeScript(
+                "window.getSelection().toString()"
+            );
+            
+            if (selectedText != null && !selectedText.trim().isEmpty()) {
+                // Show AI overlay with selected text
+                aiOverlay.setVisible(true);
+                aiInput.setText("Explain this text: " + selectedText);
+                onSendToAI();
+            } else {
+                statusLabel.setText("No text selected - please select text first");
+            }
+        } catch (Exception e) {
+            statusLabel.setText("Failed to read selected text");
+            System.err.println("Error reading selected text: " + e.getMessage());
+        }
     }
 
     private void showErrorMessage(String message) {

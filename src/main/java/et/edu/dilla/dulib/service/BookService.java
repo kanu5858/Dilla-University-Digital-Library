@@ -18,13 +18,8 @@ public final class BookService {
     }
 
     public void saveToBookshelf(long userId, BookSearchItem item) {
-        // Default category for user saved books is 'Book'
-        SavedBook saved = savedBooks.upsert(item, "Book");
+        SavedBook saved = savedBooks.upsert(item, "General");
         bookshelf.add(userId, saved.id());
-    }
-
-    public void saveAdminBook(BookSearchItem item, String category) {
-        savedBooks.upsert(item, category);
     }
 
     public List<SavedBook> listBookshelf(long userId) {

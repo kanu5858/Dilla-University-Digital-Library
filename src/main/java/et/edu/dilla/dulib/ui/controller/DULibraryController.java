@@ -20,7 +20,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -28,7 +27,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
-import org.kordamp.ikonli.javafx.FontIcon;
 
 public final class DULibraryController {
 
@@ -67,14 +65,8 @@ public final class DULibraryController {
         searchDelay = new javafx.animation.PauseTransition(Duration.millis(500));
         searchDelay.setOnFinished(e -> performLiveSearch());
 
-        searchButton.setGraphic(new FontIcon("fas-search"));
-        searchButton.setTooltip(new Tooltip("Search"));
         searchButton.setOnAction(e -> onSearch());
-        
         searchField.setOnAction(e -> onSearch());
-        
-        refreshButton.setGraphic(new FontIcon("fas-sync-alt"));
-        refreshButton.setTooltip(new Tooltip("Refresh"));
         refreshButton.setOnAction(e -> onRefresh());
         
         if (sidebarToggleButton != null) {
@@ -84,25 +76,15 @@ public final class DULibraryController {
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue == null || newValue.trim().isEmpty()) {
                 searchDelay.stop();
-                loadAllDULibraryBooks();
+                filterBooksBySelection();
             } else {
                 searchDelay.stop();
                 searchDelay.playFromStart();
             }
         });
 
-        backButton.setGraphic(new FontIcon("fas-arrow-left"));
-        backButton.setTooltip(new Tooltip("Back"));
-        backButton.setOnAction(e -> router.showHome());
-        
-        bookshelfButton.setText("");
-        bookshelfButton.setGraphic(new FontIcon("fas-bookmark"));
-        bookshelfButton.setTooltip(new Tooltip("My Bookshelf"));
+        backButton.setOnAction(e -> router.showDashboard());
         bookshelfButton.setOnAction(e -> router.showBookshelf());
-        
-        logoutButton.setText("");
-        logoutButton.setGraphic(new FontIcon("fas-sign-out-alt"));
-        logoutButton.setTooltip(new Tooltip("Logout"));
         logoutButton.setOnAction(e -> {
             ctx.clearCurrentUser();
             router.showLogin();
@@ -198,7 +180,7 @@ public final class DULibraryController {
                 
                 // Update selection
                 selectedCollege = college;
-                selectedDepartment = department;
+                selectedDepartment = department != null ? text.trim() : null;
                 
                 // Update current selection label
                 if (currentSelectionLabel != null) {
@@ -328,20 +310,16 @@ public final class DULibraryController {
         buttonBox.setAlignment(Pos.CENTER);
         buttonBox.setPadding(new Insets(5, 0, 0, 0));
         
-        Button readButton = new Button();
-        readButton.setGraphic(new FontIcon("fas-book-open"));
-        readButton.setTooltip(new Tooltip("Read"));
-        readButton.setPrefWidth(30);
-        readButton.setPrefHeight(30);
-        readButton.setStyle("-fx-font-size: 12px; -fx-background-color: #d97706; -fx-text-fill: white; -fx-border-radius: 4;");
+        Button readButton = new Button("Read");
+        readButton.setPrefWidth(60);
+        readButton.setPrefHeight(25);
+        readButton.setStyle("-fx-font-size: 10px; -fx-background-color: #d97706; -fx-text-fill: white; -fx-border-radius: 4;");
         readButton.setOnAction(event -> onRead(item));
         
-        Button saveButton = new Button();
-        saveButton.setGraphic(new FontIcon("fas-bookmark"));
-        saveButton.setTooltip(new Tooltip("Save"));
-        saveButton.setPrefWidth(30);
-        saveButton.setPrefHeight(30);
-        saveButton.setStyle("-fx-font-size: 12px; -fx-background-color: #10b981; -fx-text-fill: white; -fx-border-radius: 4;");
+        Button saveButton = new Button("Save");
+        saveButton.setPrefWidth(60);
+        saveButton.setPrefHeight(25);
+        saveButton.setStyle("-fx-font-size: 10px; -fx-background-color: #10b981; -fx-text-fill: white; -fx-border-radius: 4;");
         saveButton.setOnAction(event -> onSave(item));
         
         buttonBox.getChildren().addAll(readButton, saveButton);

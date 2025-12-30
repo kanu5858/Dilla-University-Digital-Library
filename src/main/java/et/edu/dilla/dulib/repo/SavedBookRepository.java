@@ -5,9 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import et.edu.dilla.dulib.db.Database;
@@ -143,28 +141,6 @@ public final class SavedBookRepository {
                 }
                 return results;
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-    
-    public Map<String, Integer> getCategoryStats() {
-        String sql = "SELECT category, COUNT(*) as count FROM saved_book WHERE source = 'admin' GROUP BY category";
-        Map<String, Integer> stats = new HashMap<>();
-        
-        try (Connection c = database.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            
-            while (rs.next()) {
-                String category = rs.getString("category");
-                if (category == null || category.isBlank()) {
-                    category = "Other";
-                }
-                int count = rs.getInt("count");
-                stats.put(category, count);
-            }
-            return stats;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

@@ -14,15 +14,18 @@ C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\BookSearchService.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\BookService.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\FileServerService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\GeminiService.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\GoogleBooksService.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\GutendexService.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\InternetArchiveService.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\LocalLibraryService.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\OpenLibraryClient.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\OpenLibraryService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\OpenRouterService.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\AppContext.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\AdminBookUploadController.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\AdminDashboardController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\AnalyticsController.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\BookReaderController.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\BookshelfController.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\DashboardController.java
@@ -31,4 +34,5 @@ C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\HomeWithSidebarController.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\LoginController.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\RegisterController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\UsersManagementController.java
 C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\SceneRouter.java

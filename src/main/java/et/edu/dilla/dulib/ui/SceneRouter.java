@@ -6,6 +6,7 @@ import et.edu.dilla.dulib.config.AppConfig;
 import et.edu.dilla.dulib.db.Database;
 import et.edu.dilla.dulib.ui.controller.AdminBookUploadController;
 import et.edu.dilla.dulib.ui.controller.AdminDashboardController;
+import et.edu.dilla.dulib.ui.controller.AnalyticsController;
 import et.edu.dilla.dulib.ui.controller.BookReaderController;
 import et.edu.dilla.dulib.ui.controller.BookshelfController;
 import et.edu.dilla.dulib.ui.controller.DULibraryController;
@@ -14,6 +15,7 @@ import et.edu.dilla.dulib.ui.controller.HomeController;
 import et.edu.dilla.dulib.ui.controller.HomeWithSidebarController;
 import et.edu.dilla.dulib.ui.controller.LoginController;
 import et.edu.dilla.dulib.ui.controller.RegisterController;
+import et.edu.dilla.dulib.ui.controller.UsersManagementController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -73,7 +75,7 @@ public final class SceneRouter {
             loader.setControllerFactory(type -> {
                 if (type == BookReaderController.class) {
                     System.out.println("DEBUG: Creating BookReaderController");
-                    return new BookReaderController(this);
+                    return new BookReaderController(ctx, this);
                 }
                 try {
                     return type.getDeclaredConstructor().newInstance();
@@ -126,6 +128,9 @@ public final class SceneRouter {
                 }
                 if (type == AdminBookUploadController.class) {
                     return new AdminBookUploadController(ctx, this);
+                }
+                if (type == AnalyticsController.class) {
+                    return new AnalyticsController(ctx, this);
                 }
                 try {
                     return type.getDeclaredConstructor().newInstance();
@@ -202,5 +207,35 @@ public final class SceneRouter {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void showUsersManagement() {
+        // Require admin
+        if (ctx.currentUser() == null || !ctx.currentUser().isAdmin()) {
+            showDashboard();
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(SceneRouter.class.getResource("/fxml/users_management.fxml"));
+            loader.setControllerFactory(type -> {
+                if (type == UsersManagementController.class) {
+                    return new UsersManagementController(ctx, this);
+                }
+                try {
+                    return type.getDeclaredConstructor().newInstance();
+                } catch (ReflectiveOperationException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+            Parent root = loader.load();
+            setRoot(root);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void showAnalytics() {
+        load("/fxml/analytics.fxml");
     }
 }

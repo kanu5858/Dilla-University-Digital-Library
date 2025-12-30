@@ -9,7 +9,8 @@ public record AppConfig(
         String dbUser,
         String dbPassword,
         String openLibraryBaseUrl,
-        String openLibraryCoversBaseUrl
+        String openLibraryCoversBaseUrl,
+        String openRouterApiKey
 ) {
 
     public static AppConfig load() {
@@ -28,7 +29,9 @@ public record AppConfig(
 
         String openLibraryBaseUrl = props.getProperty("api.openlibrary.baseUrl", "https://openlibrary.org");
         String openLibraryCoversBaseUrl = props.getProperty("api.openlibrary.coversBaseUrl", "https://covers.openlibrary.org");
+        
+        String openRouterApiKey = props.getProperty("api.openrouter.key", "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");
 
-        return new AppConfig(dbUrl, dbUser, dbPassword, openLibraryBaseUrl, openLibraryCoversBaseUrl);
+        return new AppConfig(dbUrl, dbUser, dbPassword, openLibraryBaseUrl, openLibraryCoversBaseUrl, openRouterApiKey);
     }
 }

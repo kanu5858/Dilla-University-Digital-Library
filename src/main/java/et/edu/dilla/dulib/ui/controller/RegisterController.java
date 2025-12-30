@@ -8,7 +8,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import org.kordamp.ikonli.javafx.FontIcon;
 
 public final class RegisterController {
 
@@ -33,11 +32,7 @@ public final class RegisterController {
     private void initialize() {
         emailField.setText(defaultEmail);
         errorLabel.setText("");
-        
-        registerButton.setGraphic(new FontIcon("fas-user-plus"));
         registerButton.setOnAction(e -> onRegister());
-        
-        backToLoginButton.setGraphic(new FontIcon("fas-arrow-left"));
         backToLoginButton.setOnAction(e -> router.showLogin());
     }
 

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 import et.edu.dilla.dulib.model.BookSearchItem;
+import et.edu.dilla.dulib.model.SavedBook;
 import et.edu.dilla.dulib.repo.SavedBookRepository;
 import et.edu.dilla.dulib.ui.AppContext;
 import et.edu.dilla.dulib.ui.SceneRouter;
@@ -19,9 +20,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.stage.FileChooser;
-import org.kordamp.ikonli.javafx.FontIcon;
 
 public final class AdminBookUploadController {
 
@@ -43,7 +42,6 @@ public final class AdminBookUploadController {
     @FXML private Button chooseButton;
     @FXML private Button uploadButton;
     @FXML private Label statusLabel;
-    @FXML private Button backButton;
 
     private File selectedFile;
     
@@ -113,22 +111,25 @@ public final class AdminBookUploadController {
 
     @FXML
     private void initialize() {
-        chooseButton.setGraphic(new FontIcon("fas-folder-open"));
-        uploadButton.setGraphic(new FontIcon("fas-cloud-upload-alt"));
+        System.out.println("DEBUG: AdminBookUploadController initialized");
         
-        if (backButton != null) {
-            backButton.setGraphic(new FontIcon("fas-arrow-left"));
-            backButton.setOnAction(e -> onBack());
-        }
-
-        chooseButton.setOnAction(e -> chooseFile());
-        uploadButton.setOnAction(e -> upload());
+        chooseButton.setOnAction(e -> {
+            System.out.println("DEBUG: Choose button clicked");
+            chooseFile();
+        });
+        
+        uploadButton.setOnAction(e -> {
+            System.out.println("DEBUG: Upload button clicked");
+            upload();
+        });
         
         categoryComboBox.getItems().addAll(CATEGORIES);
         categoryComboBox.getSelectionModel().selectFirst();
         
         collegeComboBox.getItems().addAll(COLLEGE_DEPARTMENTS.keySet());
         collegeComboBox.setOnAction(e -> updateDepartments());
+        
+        System.out.println("DEBUG: Event handlers set up");
     }
     
     private void updateDepartments() {
@@ -171,14 +172,19 @@ public final class AdminBookUploadController {
         }
 
         try {
+            System.out.println("DEBUG: Starting upload for file: " + selectedFile.getName());
+            
             Path dataDir = Path.of("data", "books");
             Files.createDirectories(dataDir);
+            System.out.println("DEBUG: Created data directory: " + dataDir);
 
             String safeName = UUID.randomUUID().toString() + "_" + selectedFile.getName();
             Path dest = dataDir.resolve(safeName);
             Files.copy(selectedFile.toPath(), dest, StandardCopyOption.REPLACE_EXISTING);
+            System.out.println("DEBUG: Copied file to: " + dest);
 
             String fileUri = dest.toUri().toString();
+            System.out.println("DEBUG: File URI: " + fileUri);
 
             String title = titleField.getText();
             if (title == null || title.isBlank()) {
@@ -191,6 +197,8 @@ public final class AdminBookUploadController {
             String department = departmentComboBox.getValue();
             String category = categoryComboBox.getValue();
             
+            System.out.println("DEBUG: Book metadata - Title: " + title + ", College: " + college + ", Department: " + department);
+            
             Integer year = null;
             try {
                 if (yearField.getText() != null && !yearField.getText().isBlank()) {
@@ -202,9 +210,11 @@ public final class AdminBookUploadController {
 
             BookSearchItem item = new BookSearchItem(fileUri, title, authors, null, year, college, department);
             SavedBookRepository repo = ctx.savedBookRepository();
-            repo.upsert(item, category);
+            System.out.println("DEBUG: Calling repo.upsert...");
+            SavedBook saved = repo.upsert(item, category);
+            System.out.println("DEBUG: Saved book with ID: " + saved.id());
 
-            statusLabel.setText("Uploaded and saved");
+            statusLabel.setText("Uploaded and saved successfully! Book ID: " + saved.id());
             
             // Clear fields for next upload
             titleField.clear();
@@ -215,6 +225,12 @@ public final class AdminBookUploadController {
 
         } catch (IOException e) {
             statusLabel.setText("Upload failed: " + e.getMessage());
+            System.err.println("DEBUG: Upload error: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            statusLabel.setText("Upload failed: " + e.getMessage());
+            System.err.println("DEBUG: Unexpected error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 

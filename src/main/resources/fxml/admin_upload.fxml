@@ -62,7 +62,7 @@
 
                 <HBox spacing="15" alignment="CENTER_RIGHT" style="-fx-padding: 10 0 0 0;">
                     <Label fx:id="statusLabel" style="-fx-text-fill: #6B7280;" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                    <Button fx:id="backButton" text="Cancel" styleClass="du-secondary" />
+                    <Button text="Cancel" onAction="#onBack" styleClass="du-secondary" />
                     <Button text="Upload Book" fx:id="uploadButton" styleClass="du-primary" />
                 </HBox>
             </VBox>

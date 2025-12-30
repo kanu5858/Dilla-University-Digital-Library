@@ -8,6 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public final class UserRepository {
@@ -53,6 +55,25 @@ public final class UserRepository {
                 long id = keys.getLong(1);
                 return new User(id, email, false);
             }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public List<User> listAll() {
+        String sql = "SELECT id, email, is_admin FROM app_user ORDER BY email";
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            List<User> users = new ArrayList<>();
+            while (rs.next()) {
+                users.add(new User(
+                    rs.getLong("id"),
+                    rs.getString("email"),
+                    rs.getBoolean("is_admin")
+                ));
+            }
+            return users;
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
