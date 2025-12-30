@@ -1,5 +1,7 @@
 package et.edu.dilla.dulib.ui.controller;
 
+import com.vladsch.flexmark.html.HtmlRenderer;
+import com.vladsch.flexmark.parser.Parser;
 import et.edu.dilla.dulib.model.BookSearchItem;
 import et.edu.dilla.dulib.ui.AppContext;
 import et.edu.dilla.dulib.ui.SceneRouter;
@@ -19,6 +21,10 @@ public final class BookReaderController {
     private final AppContext ctx;
     private final SceneRouter router;
     private BookSearchItem currentBook;
+    
+    // Markdown parser and renderer
+    private final Parser markdownParser;
+    private final HtmlRenderer htmlRenderer;
 
     @FXML private WebView webView;
     @FXML private Button backButton;
@@ -43,6 +49,10 @@ public final class BookReaderController {
     public BookReaderController(AppContext ctx, SceneRouter router) {
         this.ctx = ctx;
         this.router = router;
+        
+        // Initialize Markdown parser
+        this.markdownParser = Parser.builder().build();
+        this.htmlRenderer = HtmlRenderer.builder().build();
     }
 
     @FXML
@@ -167,7 +177,18 @@ public final class BookReaderController {
         
         aiInput.clear();
         
-        // Call Gemini API
+        // Create AI response WebView for Markdown rendering
+        WebView aiWebView = new WebView();
+        aiWebView.setPrefHeight(100); // Initial height
+        aiWebView.setStyle("-fx-background-color: #f3f4f6; -fx-padding: 8; -fx-background-radius: 8;");
+        // Disable context menu
+        aiWebView.setContextMenuEnabled(false);
+        chatHistory.getChildren().add(aiWebView);
+        
+        // Accumulate response for Markdown parsing
+        StringBuilder responseBuilder = new StringBuilder();
+        
+        // Call AI API with streaming
         Thread t = new Thread(() -> {
             try {
                 String bookText = "";
@@ -187,15 +208,22 @@ public final class BookReaderController {
                               (bookText.length() > 2000 ? bookText.substring(0, 2000) : bookText) + "\n\n";
                 }
                 
-                String prompt = context + "User Question: " + userMessage;
+                String prompt = context + "User Question: " + userMessage + "\n\nIMPORTANT: Format your response using Markdown.";
                 
-                String openRouterResponse = ctx.openRouter().askAI(prompt);
-                
-                Platform.runLater(() -> {
-                    Label aiLabel = new Label("AI Assistant: " + openRouterResponse);
-                    aiLabel.setWrapText(true);
-                    aiLabel.setStyle("-fx-background-color: #f3f4f6; -fx-padding: 8; -fx-background-radius: 8;");
-                    chatHistory.getChildren().add(aiLabel);
+                // Use streaming API
+                ctx.openRouter().askAIStream(prompt, token -> {
+                    Platform.runLater(() -> {
+                        responseBuilder.append(token);
+                        String markdown = responseBuilder.toString();
+                        String html = renderMarkdownToHtml(markdown);
+                        aiWebView.getEngine().loadContent(html);
+                        
+                        // Adjust height (approximate)
+                        // A better way would be to use JS to get scrollHeight, but this is a simple heuristic
+                        int lines = markdown.split("\n").length;
+                        double height = Math.max(100, lines * 20 + 50);
+                        aiWebView.setPrefHeight(height);
+                    });
                 });
                 
             } catch (Exception e) {
@@ -208,6 +236,22 @@ public final class BookReaderController {
         });
         t.setDaemon(true);
         t.start();
+    }
+    
+    private String renderMarkdownToHtml(String markdown) {
+        com.vladsch.flexmark.util.ast.Node document = markdownParser.parse(markdown);
+        String htmlContent = htmlRenderer.render(document);
+        
+        return "<html><head><style>" +
+               "body { font-family: 'Segoe UI', sans-serif; font-size: 12px; color: #1f2937; margin: 0; padding: 8px; background-color: #f3f4f6; }" +
+               "p { margin-bottom: 8px; }" +
+               "code { background-color: #e5e7eb; padding: 2px 4px; border-radius: 4px; font-family: monospace; }" +
+               "pre { background-color: #1f2937; color: #f3f4f6; padding: 8px; border-radius: 4px; overflow-x: auto; }" +
+               "pre code { background-color: transparent; color: inherit; }" +
+               "h1, h2, h3 { margin-top: 16px; margin-bottom: 8px; color: #111827; }" +
+               "ul, ol { padding-left: 20px; margin-bottom: 8px; }" +
+               "li { margin-bottom: 4px; }" +
+               "</style></head><body>" + htmlContent + "</body></html>";
     }
 
     private void loadPDFWithOnlineReader(String pdfUrl) {

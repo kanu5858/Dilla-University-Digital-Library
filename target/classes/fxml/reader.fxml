@@ -5,6 +5,7 @@
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.web.WebView?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="et.edu.dilla.dulib.ui.controller.BookReaderController" style="-fx-background-color: #f8f9fa;">
     <top>
@@ -80,7 +81,11 @@
                 </ScrollPane>
                 <HBox spacing="10" style="-fx-padding: 10; -fx-border-color: #e5e7eb; -fx-border-width: 1 0 0 0;">
                     <TextField fx:id="aiInput" promptText="Ask about this book..." HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="sendAIButton" text="Send" style="-fx-background-color: #3b82f6; -fx-text-fill: white;"/>
+                    <Button fx:id="sendAIButton" text="" style="-fx-background-color: #3b82f6; -fx-text-fill: white;">
+                        <graphic>
+                            <FontIcon iconLiteral="fas-paper-plane" iconSize="14" iconColor="white"/>
+                        </graphic>
+                    </Button>
                 </HBox>
             </VBox>
         </StackPane>
