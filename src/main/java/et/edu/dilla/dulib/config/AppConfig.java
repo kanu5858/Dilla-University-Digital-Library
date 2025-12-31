@@ -25,13 +25,12 @@ public record AppConfig(
 
         String dbUrl = props.getProperty("db.url", "jdbc:postgresql://localhost:5432/dulib");
         String dbUser = props.getProperty("db.user", "postgres");
-        String dbPassword = props.getProperty("db.password", "borugo09");
+        String dbPassword = props.getProperty("db.password", "your_database_password");
 
         String openLibraryBaseUrl = props.getProperty("api.openlibrary.baseUrl", "https://openlibrary.org");
         String openLibraryCoversBaseUrl = props.getProperty("api.openlibrary.coversBaseUrl", "https://covers.openlibrary.org");
         
-        String openRouterApiKey = props.getProperty("api.openrouter.key", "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");
-
+        String openRouterApiKey = props.getProperty("api.openrouter.key", "your_openrouter_api_key");
         return new AppConfig(dbUrl, dbUser, dbPassword, openLibraryBaseUrl, openLibraryCoversBaseUrl, openRouterApiKey);
     }
 }

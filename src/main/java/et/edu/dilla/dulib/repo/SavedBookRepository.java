@@ -146,6 +146,59 @@ public final class SavedBookRepository {
         }
     }
 
+    public List<SavedBook> listByCollege(String college) {
+        String sql = "SELECT id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department, category FROM saved_book WHERE source = 'admin' AND college = ? ORDER BY title";
+        
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, college);
+            
+            try (ResultSet rs = ps.executeQuery()) {
+                List<SavedBook> results = new ArrayList<>();
+                while (rs.next()) {
+                    results.add(map(rs));
+                }
+                return results;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public List<SavedBook> listByCollegeAndDepartment(String college, String department) {
+        String sql = "SELECT id, openlibrary_key, title, authors, cover_id, first_publish_year, source, file_path, college, department, category FROM saved_book WHERE source = 'admin' AND college = ? AND department = ? ORDER BY title";
+        
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, college);
+            ps.setString(2, department);
+            
+            try (ResultSet rs = ps.executeQuery()) {
+                List<SavedBook> results = new ArrayList<>();
+                while (rs.next()) {
+                    results.add(map(rs));
+                }
+                return results;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public boolean deleteBook(long bookId) {
+        String sql = "DELETE FROM saved_book WHERE id = ?";
+        
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, bookId);
+            
+            int affectedRows = ps.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private static SavedBook map(ResultSet rs) throws SQLException {
         return new SavedBook(
                 rs.getLong("id"),

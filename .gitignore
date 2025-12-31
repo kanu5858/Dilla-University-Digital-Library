@@ -1,0 +1,54 @@
+.classpath
+.project
+.settings/
+
+# Maven
+/target/
+/build/
+dependency-reduced-pom.xml
+release.properties
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# VS Code
+.vscode/
+
+# NetBeans
+nbproject/private/
+
+# Eclipse
+/.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak
+
+# Generated sources and build artifacts
+generated-sources/
+generated-test-sources/
+test-classes/
+
+# Maven wrapper - keep wrapper scripts but ignore temp files
+.mvn/wrapper/maven-wrapper.properties
+
+# Local config
+.env
+.local

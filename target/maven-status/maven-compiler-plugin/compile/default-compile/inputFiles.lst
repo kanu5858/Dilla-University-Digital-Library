@@ -1,38 +1,55 @@
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\App.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\config\AppConfig.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\db\Database.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\db\SchemaInitializer.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\model\BookSearchItem.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\model\CollegeDepartment.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\model\SavedBook.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\model\User.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\repo\BookshelfRepository.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\repo\SavedBookRepository.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\repo\UserRepository.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\AggregatedBookSearchService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\AuthService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\BookSearchService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\BookService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\FileServerService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\GeminiService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\GoogleBooksService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\GutendexService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\InternetArchiveService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\LocalLibraryService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\OpenLibraryClient.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\OpenLibraryService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\service\OpenRouterService.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\AppContext.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\AdminBookUploadController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\AdminDashboardController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\AnalyticsController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\BookReaderController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\BookshelfController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\DashboardController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\DULibraryController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\HomeController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\HomeWithSidebarController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\LoginController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\RegisterController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\UsersManagementController.java
-C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital\src\main\java\et\edu\dilla\dulib\ui\SceneRouter.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\App.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\config\AppConfig.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\db\Database.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\db\SchemaInitializer.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\model\BookSearchItem.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\model\CollegeDepartment.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\model\SavedBook.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\model\User.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\repo\BookshelfRepository.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\repo\SavedBookRepository.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\repo\UserRepository.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\AggregatedBookSearchService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\AuthService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\BookSearchService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\BookService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\FileServerService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\GeminiService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\GoogleBooksService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\GutendexService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\InternetArchiveService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\LocalLibraryService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\OpenLibraryClient.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\OpenLibraryService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\service\OpenRouterService.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\AdminAccessTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\BookFilteringTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\CollegeDepartmentTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\ExecutableBuildTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\FastBookSearchTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\GoogleBooksAPITest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\IconUITest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\LoginFormTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\ManageBooksTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\MinimizedUserManagementTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\RegisterFormTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\UpdatedLoginFormTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\test\UserManagementTest.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\AppContext.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\AdminBookUploadController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\AdminDashboardController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\AnalyticsController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\BookReaderController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\BookshelfController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\DashboardController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\DULibraryController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\HomeController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\HomeWithSidebarController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\LoginController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\ManageBooksController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\RegisterController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\controller\UsersManagementController.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\ui\SceneRouter.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\validation\EmailValidator.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\validation\PasswordValidator.java
+C:\Users\borug\Desktop\KANU\My Code\Projects\Java\DUDigital 1\DUDigital\src\main\java\et\edu\dilla\dulib\validation\ValidationTest.java

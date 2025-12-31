@@ -79,6 +79,21 @@ public final class UserRepository {
         }
     }
 
+    public void updateAdminStatus(long userId, boolean isAdmin) {
+        String sql = "UPDATE app_user SET is_admin = ? WHERE id = ?";
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setBoolean(1, isAdmin);
+            ps.setLong(2, userId);
+            int rowsUpdated = ps.executeUpdate();
+            if (rowsUpdated == 0) {
+                throw new IllegalStateException("No user found with id: " + userId);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public record UserRow(long id, String email, String passwordHash, boolean isAdmin) {
         public User toUser() {
             return new User(id, email, isAdmin);
