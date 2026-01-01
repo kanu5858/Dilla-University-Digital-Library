@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="et.edu.dilla.dulib.ui.controller.AdminBookUploadController">
+    <center>
+        <VBox alignment="CENTER" spacing="20">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <VBox spacing="20" maxWidth="600" styleClass="du-card">
+                <padding>
+                    <Insets top="30" right="30" bottom="30" left="30"/>
+                </padding>
+
+                <HBox spacing="15" alignment="CENTER_LEFT">
+                    <ImageView fitWidth="40" fitHeight="40" preserveRatio="true">
+                        <Image url="@../images/du-logo.png"/>
+                    </ImageView>
+                    <VBox>
+                        <Label text="Upload Book" styleClass="du-title" />
+                        <Label text="Add a new book to the Dilla University Library" styleClass="du-subtitle" />
+                    </VBox>
+                </HBox>
+
+                <Separator />
+
+                <GridPane hgap="15" vgap="15">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="100" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                    </columnConstraints>
+
+                    <Label text="Title" style="-fx-font-weight: bold;" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                    <TextField fx:id="titleField" promptText="Enter book title" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+
+                    <Label text="Authors" style="-fx-font-weight: bold;" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                    <TextField fx:id="authorsField" promptText="e.g. John Doe, Jane Smith" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+
+                    <Label text="Year" style="-fx-font-weight: bold;" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                    <TextField fx:id="yearField" promptText="e.g. 2023" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+
+                    <Label text="Category" style="-fx-font-weight: bold;" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                    <ComboBox fx:id="categoryComboBox" promptText="Select Category" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+
+                    <Label text="College" style="-fx-font-weight: bold;" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                    <ComboBox fx:id="collegeComboBox" promptText="Select College" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+
+                    <Label text="Department" style="-fx-font-weight: bold;" GridPane.rowIndex="5" GridPane.columnIndex="0" />
+                    <ComboBox fx:id="departmentComboBox" promptText="Select Department" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="1" />
+
+                    <Label text="Book File" style="-fx-font-weight: bold;" GridPane.rowIndex="6" GridPane.columnIndex="0" />
+                    <HBox spacing="10" GridPane.rowIndex="6" GridPane.columnIndex="1">
+                        <TextField fx:id="filePathField" promptText="No file selected" editable="false" HBox.hgrow="ALWAYS" />
+                        <Button text="Browse" fx:id="chooseButton" styleClass="du-secondary" />
+                    </HBox>
+                </GridPane>
+
+                <HBox spacing="15" alignment="CENTER_RIGHT" style="-fx-padding: 10 0 0 0;">
+                    <Label fx:id="statusLabel" style="-fx-text-fill: #6B7280;" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button text="Cancel" onAction="#onBack" styleClass="du-secondary" />
+                    <Button text="Upload Book" fx:id="uploadButton" styleClass="du-primary" />
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

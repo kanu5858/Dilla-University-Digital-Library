@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<VBox spacing="12" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="et.edu.dilla.dulib.ui.controller.ManageBooksController">
+    <padding>
+        <Insets top="12" right="12" bottom="12" left="12"/>
+    </padding>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
+            <Image url="@../images/du-logo.png"/>
+        </ImageView>
+        <Label text="Manage Books" styleClass="du-title" />
+    </HBox>
+
+    <VBox spacing="10">
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="College:" />
+            <ComboBox fx:id="collegeComboBox" prefWidth="200" />
+            <Label text="Department:" />
+            <ComboBox fx:id="departmentComboBox" prefWidth="200" />
+            <Region HBox.hgrow="ALWAYS" />
+            <TextField fx:id="searchField" promptText="Search books..." prefWidth="200" />
+            <Button fx:id="searchButton" styleClass="du-primary">
+                <graphic>
+                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                        <Image url="@../images/search.png"/>
+                    </ImageView>
+                </graphic>
+            </Button>
+            <Button fx:id="refreshButton" styleClass="du-secondary">
+                <graphic>
+                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                        <Image url="@../images/rotate-right.png"/>
+                    </ImageView>
+                </graphic>
+            </Button>
+            <Button fx:id="backButton" styleClass="du-secondary">
+                <graphic>
+                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                        <Image url="@../images/left-arrow.png"/>
+                    </ImageView>
+                </graphic>
+            </Button>
+        </HBox>
+    </VBox>
+
+    <Label fx:id="statusLabel" text="" style="-fx-font-size: 14px; -fx-text-fill: #6b7280;" />
+
+    <ScrollPane fx:id="scrollPane" fitToWidth="true" VBox.vgrow="ALWAYS">
+        <VBox fx:id="booksContainer" />
+    </ScrollPane>
+</VBox>

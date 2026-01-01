@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="et.edu.dilla.dulib.ui.controller.HomeController">
+    <top>
+        <HBox spacing="10" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets topRightBottomLeft="14" />
+            </padding>
+            <Button fx:id="backButton" styleClass="du-secondary">
+                <graphic>
+                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                        <Image url="@../images/left-arrow.png"/>
+                    </ImageView>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Go back to dashboard"/>
+                </tooltip>
+            </Button>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
+                    <Image url="@../images/du-logo.png"/>
+                </ImageView>
+                <Label text="Dilla University Digital Library" style="-fx-font-size: 18px; -fx-font-weight: 900;"/>
+            </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <TextField fx:id="searchField" promptText="Search by title, author, or ISBN..." prefWidth="520"/>
+            <Button fx:id="searchButton" styleClass="du-primary">
+                <graphic>
+                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                        <Image url="@../images/search.png"/>
+                    </ImageView>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Search for books"/>
+                </tooltip>
+            </Button>
+            <Button fx:id="refreshButton" styleClass="du-secondary">
+                <graphic>
+                    <ImageView fitWidth="16" fitHeight="16" preserveRatio="true">
+                        <Image url="@../images/rotate-right.png"/>
+                    </ImageView>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Refresh suggestions"/>
+                </tooltip>
+            </Button>
+            <Button fx:id="bookshelfButton" text="My Bookshelf" styleClass="du-secondary"/>
+            <Button fx:id="logoutButton" text="Logout" styleClass="du-secondary"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="10">
+            <padding>
+                <Insets topRightBottomLeft="14" />
+            </padding>
+            <Label fx:id="statusLabel" style="-fx-text-fill: #6B7280;"/>
+            <ScrollPane fx:id="scrollPane" VBox.vgrow="ALWAYS" fitToWidth="true">
+                <TilePane fx:id="resultsGrid" hgap="20" vgap="20" prefWidth="Infinity" maxWidth="Infinity"/>
+            </ScrollPane>
+        </VBox>
+    </center>
+
+    <padding>
+        <Insets top="0" right="0" bottom="0" left="0"/>
+    </padding>
+</BorderPane>

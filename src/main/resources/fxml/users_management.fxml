@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1" fx:controller="et.edu.dilla.dulib.ui.controller.UsersManagementController">
+    <top>
+        <HBox spacing="8" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets topRightBottomLeft="8" />
+            </padding>
+            <Button fx:id="backButton" styleClass="du-secondary">
+                <graphic>
+                    <ImageView fitWidth="14" fitHeight="14" preserveRatio="true">
+                        <Image url="@../images/left-arrow.png"/>
+                    </ImageView>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Back to Admin Dashboard"/>
+                </tooltip>
+            </Button>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <ImageView fitWidth="24" fitHeight="24" preserveRatio="true">
+                    <Image url="@../images/du-logo.png"/>
+                </ImageView>
+                <VBox spacing="1">
+                    <Label text="User Management" style="-fx-font-size: 16px; -fx-font-weight: 900;"/>
+                    <Label text="Manage Dilla University Library Users" style="-fx-font-size: 10px; -fx-text-fill: #6b7280; -fx-font-style: italic;"/>
+                </VBox>
+            </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="statusLabel" style="-fx-text-fill: #6B7280; -fx-font-size: 12px;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="6">
+            <padding>
+                <Insets topRightBottomLeft="8" />
+            </padding>
+            
+            <TableView fx:id="usersTable" VBox.vgrow="ALWAYS" style="-fx-pref-height: 300;">
+                <columns>
+                    <TableColumn fx:id="idColumn" text="ID" prefWidth="60"/>
+                    <TableColumn fx:id="emailColumn" text="Email" prefWidth="280"/>
+                    <TableColumn fx:id="adminColumn" text="Admin" prefWidth="80"/>
+                </columns>
+            </TableView>
+            
+            <HBox spacing="8" style="-fx-padding: 6 0 0 0;">
+                <TextField fx:id="searchField" promptText="Search users..." HBox.hgrow="ALWAYS" style="-fx-pref-height: 32;"/>
+                <Button fx:id="refreshButton" text="Refresh" styleClass="du-secondary" style="-fx-pref-height: 32; -fx-font-size: 12px;"/>
+                <Button fx:id="toggleAdminButton" text="Toggle Admin" styleClass="du-primary" style="-fx-pref-height: 32; -fx-font-size: 12px;"/>
+            </HBox>
+        </VBox>
+    </center>
+
+    <padding>
+        <Insets top="0" right="0" bottom="0" left="0"/>
+    </padding>
+</BorderPane>

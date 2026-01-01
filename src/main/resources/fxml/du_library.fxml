@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="et.edu.dilla.dulib.ui.controller.DULibraryController">
+    <top>
+        <HBox spacing="10" BorderPane.alignment="CENTER" style="-fx-background-color: white; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);">
+            <padding>
+                <Insets topRightBottomLeft="14" />
+            </padding>
+            <Button fx:id="backButton" styleClass="du-secondary">
+                <graphic>
+                    <FontIcon iconLiteral="fas-arrow-left" iconSize="16"/>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Go back to dashboard"/>
+                </tooltip>
+            </Button>
+            <Button fx:id="sidebarToggleButton" styleClass="du-secondary">
+                <graphic>
+                    <FontIcon iconLiteral="fas-bars" iconSize="16"/>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Toggle Sidebar"/>
+                </tooltip>
+            </Button>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ImageView fitWidth="30" fitHeight="30" preserveRatio="true">
+                    <Image url="@../images/du-logo.png"/>
+                </ImageView>
+                <Label text="Dilla University Library" style="-fx-font-size: 18px; -fx-font-weight: 900; -fx-text-fill: #d97706;"/>
+            </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <TextField fx:id="searchField" promptText="Search DU Library books..." prefWidth="300"/>
+            <Button fx:id="searchButton" styleClass="du-primary">
+                <graphic>
+                    <FontIcon iconLiteral="fas-search" iconSize="16"/>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Search DU Library books"/>
+                </tooltip>
+            </Button>
+            <Button fx:id="refreshButton" styleClass="du-secondary">
+                <graphic>
+                    <FontIcon iconLiteral="fas-sync-alt" iconSize="16"/>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Refresh library"/>
+                </tooltip>
+            </Button>
+            <Button fx:id="bookshelfButton" text="My Bookshelf" styleClass="du-secondary">
+                <graphic>
+                    <FontIcon iconLiteral="fas-book" iconSize="16"/>
+                </graphic>
+            </Button>
+            <Button fx:id="logoutButton" text="Logout" styleClass="du-secondary">
+                <graphic>
+                    <FontIcon iconLiteral="fas-sign-out-alt" iconSize="16"/>
+                </graphic>
+            </Button>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox fx:id="sidebarContainer" spacing="10" style="-fx-background-color: #f3f4f6; -fx-border-color: #e5e7eb; -fx-border-width: 0 1 0 0;" prefWidth="250">
+            <padding>
+                <Insets top="20" right="10" bottom="20" left="10"/>
+            </padding>
+            <Label text="Colleges &amp; Departments" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #374151;"/>
+            <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;">
+                <VBox fx:id="collegesContainer" spacing="5"/>
+            </ScrollPane>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="10" VBox.vgrow="ALWAYS">
+            <padding>
+                <Insets topRightBottomLeft="14" />
+            </padding>
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label fx:id="currentSelectionLabel" text="All Books" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #111827;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="statusLabel" style="-fx-text-fill: #6B7280;"/>
+            </HBox>
+            <ScrollPane fx:id="scrollPane" VBox.vgrow="ALWAYS" fitToWidth="true" fitToHeight="true">
+                <TilePane fx:id="resultsGrid" hgap="20" vgap="20" prefWidth="Infinity" maxWidth="Infinity"/>
+            </ScrollPane>
+        </VBox>
+    </center>
+
+    <padding>
+        <Insets top="0" right="0" bottom="0" left="0"/>
+    </padding>
+</BorderPane>
